@@ -2251,7 +2251,7 @@
 				Rg==
 				</data>
 				<key>boot-args</key>
-				<string>-v npci=0x2000 alcid=15 -NRedDPDelay</string>
+				<string>-v npci=0x2000 alcid=15 -NRedNoAccel -NRedDPDelay</string>
 				<key>csr-active-config</key>
 				<data>
 				AAAAAA==
@@ -2276,7 +2276,6 @@
 			</array>
 			<key>7C436110-AB2A-4BBB-A880-FE41995C9F82</key>
 			<array>
-				<string>boot-args</string>
 				<string>ForceDisplayRotationInEFI</string>
 			</array>
 		</dict>
@@ -2344,7 +2343,7 @@
 			<key>SystemSerialNumber</key>
 			<string>C02DTAYLP3XY</string>
 			<key>SystemUUID</key>
-			<string>48EEDD6E-1600-4D31-8B3F-E059DDF476F3</string>
+			<string>66A37915-20FC-4CF0-86B9-BCE29872E7BB</string>
 		</dict>
 		<key>UpdateDataHub</key>
 		<true/>
