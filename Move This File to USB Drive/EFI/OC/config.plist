@@ -768,9 +768,9 @@
 				<key>BundlePath</key>
 				<string>RealtekBluetoothFirmware.kext</string>
 				<key>Comment</key>
-				<string>Experimental Realtek RTL8822C BT firmware loader (0BDA:C822)</string>
+				<string>Disabled - focus on GPU acceleration first</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/RealtekBluetoothFirmware</string>
 				<key>MaxKernel</key>
@@ -786,9 +786,9 @@
 				<key>BundlePath</key>
 				<string>BlueToolFixup.kext</string>
 				<key>Comment</key>
-				<string>macOS 12+ Bluetooth userspace stack patch</string>
+				<string>Disabled - focus on GPU acceleration first</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/BlueToolFixup</string>
 				<key>MaxKernel</key>
@@ -1934,7 +1934,7 @@
 				<key>Count</key>
 				<integer>0</integer>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>Find</key>
 				<data>
 				icCB4v//AP+BygAAAAAPMA==
@@ -1971,7 +1971,7 @@
 				<key>Count</key>
 				<integer>0</integer>
 				<key>Enabled</key>
-				<false/>
+				<true/>
 				<key>Find</key>
 				<data>
 				icCB4v//AP+BygAAAAAPMA==
@@ -2251,7 +2251,7 @@
 				Rg==
 				</data>
 				<key>boot-args</key>
-				<string>-v keepsyms=1 debug=0x100 npci=0x2000 alcid=15 -NRedOff -btlfxboardid</string>
+				<string>-v keepsyms=1 debug=0x100 npci=0x2000 alcid=15 -NRedNoAccel -NRedDPDelay</string>
 				<key>csr-active-config</key>
 				<data>
 				AAAAAA==
@@ -2344,7 +2344,7 @@
 			<key>SystemSerialNumber</key>
 			<string>C02GVLZ1ML7H</string>
 			<key>SystemUUID</key>
-			<string>307C16FB-20A0-47AE-BBE3-23D54EAE389F</string>
+			<string>2DE8881F-DD6C-4C9E-A953-8AEE88245321</string>
 		</dict>
 		<key>UpdateDataHub</key>
 		<true/>
