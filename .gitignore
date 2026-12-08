@@ -1,17 +1,17 @@
 # macOS Recovery / large binaries (exceeds GitHub 100 MB limit)
-Move This File to USB Drive/com.apple.recovery.boot/
+/Move This File to USB Drive/com.apple.recovery.boot/
 *.dmg
 *.chunklist
 *.pkg
 *.iso
 
-# OpenCore & third-party downloaded toolkits / staging folders
-OpenCore-*-RELEASE/
-OpenCore-*-DEBUG/
-Firmware Drivers/
-Kexts/
-USBToolBox/
-GenSMBIOS-master/
+# OpenCore & third-party downloaded toolkits / staging folders (root-only)
+/OpenCore-*-RELEASE/
+/OpenCore-*-DEBUG/
+/Firmware Drivers/
+/Kexts/
+/USBToolBox/
+/GenSMBIOS-master/
 
 # OpenCore runtime logs
 opencore-*.txt
