@@ -26,7 +26,7 @@ OpenCore `1.0.8` EFI configuration tailored for **ADVAN 1405** (`SU APN21S-140P6
 | **Keyboard** | Standard PS/2 (`ACPI\MSFT0001`) | `VoodooPS2Controller.kext` (keyboard plugin only) |
 | **Touchpad** | I2C HID (`ACPI\PNP0C50` on `AMDI0010` / `AMDI0030`) | `VoodooI2C.kext` + `VoodooI2CHID.kext` + `SSDT-XOSI.aml` |
 | **Wi-Fi** | Realtek RTL8822CE (`10EC:C822`) | Experimental: `AirportRTW.kext` + `AMFIPass.kext` |
-| **Bluetooth** | Realtek Bluetooth (`0BDA:C822`) | Unsupported on macOS |
+| **Bluetooth** | Realtek Bluetooth (`0BDA:C822`) | Experimental (`experimental` branch): `RealtekBluetoothFirmware.kext` + `BlueToolFixup.kext` |
 | **USB** | AMD xHCI `1022:15E0` (`XHC0`) & `1022:15E1` (`XHC1`) | `USBToolBox.kext` + `UTBDefault.kext` (replace with `UTBMap.kext`) |
 
 ### EFI Contents (`Move This File to USB Drive/EFI/OC`)
@@ -65,8 +65,9 @@ Generated from the machine's native `DSDT`:
 13. `RestrictEvents.kext` (`1.1.6`)
 14. `BrightnessKeys.kext` (`1.0.3`)
 15. `USBToolBox.kext` (`1.2.0`) + `UTBDefault.kext`
-16. `VoodooPS2Controller.kext` (`2.3.7` — only `VoodooPS2Keyboard.kext` enabled)
-17. `VoodooI2C.kext` (`2.9.1` — `VoodooGPIO`, `VoodooI2CServices`, `VoodooInput`) + `VoodooI2CHID.kext`
+16. `RealtekBluetoothFirmware.kext` (`1.0.0`, patched for `0BDA:C822`) + `BlueToolFixup.kext` (`2.7.2`) — experimental
+17. `VoodooPS2Controller.kext` (`2.3.7` — only `VoodooPS2Keyboard.kext` enabled)
+18. `VoodooI2C.kext` (`2.9.1` — `VoodooGPIO`, `VoodooI2CServices`, `VoodooInput`) + `VoodooI2CHID.kext`
 
 ### BIOS Prerequisites
 - **Secure Boot:** Disabled
@@ -104,7 +105,7 @@ Konfigurasi EFI OpenCore `1.0.8` yang disesuaikan khusus untuk laptop **ADVAN 14
 | **Keyboard** | Standard PS/2 (`ACPI\MSFT0001`) | `VoodooPS2Controller.kext` (hanya plugin keyboard aktif) |
 | **Touchpad** | I2C HID (`ACPI\PNP0C50` pada `AMDI0010` / `AMDI0030`) | `VoodooI2C.kext` + `VoodooI2CHID.kext` + `SSDT-XOSI.aml` |
 | **Wi-Fi** | Realtek RTL8822CE (`10EC:C822`) | Eksperimental: `AirportRTW.kext` + `AMFIPass.kext` |
-| **Bluetooth** | Realtek Bluetooth (`0BDA:C822`) | Tidak didukung di macOS |
+| **Bluetooth** | Realtek Bluetooth (`0BDA:C822`) | Eksperimental (branch `experimental`): `RealtekBluetoothFirmware.kext` + `BlueToolFixup.kext` |
 | **USB** | AMD xHCI `1022:15E0` (`XHC0`) & `1022:15E1` (`XHC1`) | `USBToolBox.kext` + `UTBDefault.kext` (ganti dengan `UTBMap.kext`) |
 
 ### Isi EFI (`Move This File to USB Drive/EFI/OC`)
@@ -143,8 +144,9 @@ Dihasilkan langsung dari `DSDT` asli mesin ini:
 13. `RestrictEvents.kext` (`1.1.6`)
 14. `BrightnessKeys.kext` (`1.0.3`)
 15. `USBToolBox.kext` (`1.2.0`) + `UTBDefault.kext`
-16. `VoodooPS2Controller.kext` (`2.3.7` — hanya `VoodooPS2Keyboard.kext` aktif)
-17. `VoodooI2C.kext` (`2.9.1` — `VoodooGPIO`, `VoodooI2CServices`, `VoodooInput`) + `VoodooI2CHID.kext`
+16. `RealtekBluetoothFirmware.kext` (`1.0.0`, dipatch untuk `0BDA:C822`) + `BlueToolFixup.kext` (`2.7.2`) — eksperimental
+17. `VoodooPS2Controller.kext` (`2.3.7` — hanya `VoodooPS2Keyboard.kext` aktif)
+18. `VoodooI2C.kext` (`2.9.1` — `VoodooGPIO`, `VoodooI2CServices`, `VoodooInput`) + `VoodooI2CHID.kext`
 
 ### Prasyarat BIOS
 - **Secure Boot:** Disabled
