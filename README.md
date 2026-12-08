@@ -41,6 +41,7 @@ Generated from the machine's native `DSDT`:
 ### Drivers (`EFI/OC/Drivers/`)
 - `OpenRuntime.efi`
 - `HfsPlus.efi`
+- `OpenCanopy.efi` (graphical boot picker with `Acidanthera\GoldenGate` theme; `Chardonnay` and `Syrah` are also included in `Resources/Image/Acidanthera/`)
 - `ResetNvramEntry.efi`
 - `ToggleSipEntry.efi`
 - `FirmwareSettingsEntry.efi`
