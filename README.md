@@ -41,7 +41,7 @@ Generated from the machine's native `DSDT`:
 - `SSDT-XOSI.aml` — `_OSI` override through Windows 10 (enables `\_SB.GPIO` & `\_SB.I2CD` for the I2C touchpad)
 - `SSDT-HPET.aml` — Resolves `HPET` / `PIC` / `TMR` / `RTC0` IRQ conflicts (paired with ACPI patches in `config.plist`)
 - `SSDT-PNLF.aml` — Backlight control (`_UID = 17` / `0x11` for internal eDP compatibility)
-- `SSDT-ALS0.aml` — Fake Ambient Light Sensor (**disabled** by default alongside `SMCLightSensor.kext`)
+- `SSDT-ALS0.aml` — Fake Ambient Light Sensor (paired with `SMCLightSensor.kext` for backlight persistence)
 - `SSDT-SBUS-MCHC.aml` — SMBus compatibility on `\_SB.PCI0.D01E`
 
 #### Drivers & Tools (`EFI/OC/Drivers/`, `EFI/OC/Tools/`)
@@ -54,7 +54,7 @@ Generated from the machine's native `DSDT`:
 3. `AirportRTW.kext` (`2.3.3` Sequoia build)
 4. `VirtualSMC.kext` (`1.3.8`)
 5. `SMCBatteryManager.kext`
-6. `SMCLightSensor.kext` *(disabled by default)*
+6. `SMCLightSensor.kext` *(for `SSDT-ALS0.aml` backlight persistence)*
 7. `SMCRadeonSensors.kext` (`2.4.0`)
 8. `ECEnabler.kext` (`1.0.6`)
 9. `ForgedInvariant.kext` (`1.5.0`)
@@ -171,7 +171,7 @@ Dihasilkan langsung dari `DSDT` asli mesin ini:
 - `SSDT-XOSI.aml` — Override `_OSI` hingga Windows 10 (mengaktifkan `\_SB.GPIO` & `\_SB.I2CD` untuk touchpad I2C)
 - `SSDT-HPET.aml` — Mengatasi konflik IRQ `HPET` / `PIC` / `TMR` / `RTC0` (berpasangan dengan patch ACPI di `config.plist`)
 - `SSDT-PNLF.aml` — Kontrol kecerahan layar (`_UID = 17` / `0x11` untuk kompatibilitas panel eDP internal)
-- `SSDT-ALS0.aml` — Sensor cahaya virtual (**nonaktif** secara default bersama `SMCLightSensor.kext`)
+- `SSDT-ALS0.aml` — Sensor cahaya virtual (berpasangan dengan `SMCLightSensor.kext` untuk persistensi kecerahan layar)
 - `SSDT-SBUS-MCHC.aml` — Kompatibilitas SMBus pada `\_SB.PCI0.D01E`
 
 #### Drivers & Tools (`EFI/OC/Drivers/`, `EFI/OC/Tools/`)
@@ -184,7 +184,7 @@ Dihasilkan langsung dari `DSDT` asli mesin ini:
 3. `AirportRTW.kext` (`2.3.3` versi Sequoia)
 4. `VirtualSMC.kext` (`1.3.8`)
 5. `SMCBatteryManager.kext`
-6. `SMCLightSensor.kext` *(nonaktif secara default)*
+6. `SMCLightSensor.kext` *(untuk `SSDT-ALS0.aml` persistensi brightness)*
 7. `SMCRadeonSensors.kext` (`2.4.0`)
 8. `ECEnabler.kext` (`1.0.6`)
 9. `ForgedInvariant.kext` (`1.5.0`)
