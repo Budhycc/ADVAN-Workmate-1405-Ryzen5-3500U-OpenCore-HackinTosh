@@ -1,0 +1,25 @@
+Graphics/Displays:
+
+    AMD Radeon RX Picasso Graphics:
+
+      Chipset Model: AMD Radeon RX Picasso Graphics
+      Type: GPU
+      Bus: PCIe
+      Slot: built-in
+      PCIe Lane Width: x16
+      VRAM (Total): 2 GB
+      Vendor: AMD (0x1002)
+      Device ID: 0x15d8
+      Revision ID: 0x0071
+      ROM Revision: 113-PICASSO-117
+      Displays:
+        Display:
+          Resolution: 1920 x 1200 (WUXGA - Widescreen Ultra eXtended Graphics Array)
+          UI Looks like: 1920 x 1200
+          Framebuffer Depth: 24-Bit Color (ARGB8888)
+          Main Display: Yes
+          Mirror: Off
+          Online: Yes
+          Automatically Adjust Brightness: No
+          Connection Type: Internal
+

@@ -1,0 +1,143 @@
+{"is_simulated":1,"app_name":"bluetoothd","timestamp":"2026-12-08 07:44:41.00 -0800","app_version":"","slice_uuid":"e0e562a1-d79a-3d5f-aa52-8ac6eec1c802","build_version":"","platform":1,"share_with_app_devs":0,"is_first_party":1,"bug_type":"309","os_version":"macOS 15.8.3 (24H241)","roots_installed":0,"incident_id":"9942DD21-9EED-4A6D-ACDF-CEE0F8FDF242","name":"bluetoothd"}
+{
+  "uptime" : 450,
+  "procRole" : "Unspecified",
+  "version" : 2,
+  "userID" : 0,
+  "deployVersion" : 210,
+  "modelCode" : "MacBookPro16,2",
+  "coalitionID" : 129,
+  "osVersion" : {
+    "train" : "macOS 15.8.3",
+    "build" : "24H241",
+    "releaseType" : "User"
+  },
+  "captureTime" : "2026-12-08 07:44:40.6699 -0800",
+  "codeSigningMonitor" : 0,
+  "incident" : "9942DD21-9EED-4A6D-ACDF-CEE0F8FDF242",
+  "pid" : 1030,
+  "cpuType" : "X86-64",
+  "roots_installed" : 0,
+  "bug_type" : "309",
+  "procLaunch" : "2026-12-08 07:44:23.1384 -0800",
+  "procStartAbsTime" : 435070512420,
+  "procName" : "bluetoothd",
+  "procPath" : "\/usr\/sbin\/bluetoothd",
+  "parentProc" : "launchd",
+  "parentPid" : 1,
+  "coalitionName" : "com.apple.bluetoothd",
+  "crashReporterKey" : "AA95A8E2-636B-87E3-B819-E6DD02E84668",
+  "throttleTimeout" : 10,
+  "codeSigningID" : "com.apple.bluetoothd",
+  "codeSigningTeamID" : "",
+  "codeSigningFlags" : 570522369,
+  "codeSigningValidationCategory" : 1,
+  "codeSigningTrustLevel" : 4294967295,
+  "codeSigningAuxiliaryInfo" : 0,
+  "bootSessionUUID" : "B6FA2ACE-F82D-4381-AA11-FF8C4FB6C9CC",
+  "sip" : "enabled",
+  "isSimulated" : 1,
+  "exception" : {"codes":"0x6000000000000012, 0x0000000000000002","reason":2,"message":"namespc 18 reason_code 0x0000000000000002","subtype":"GUARD_TYPE_USER","type":"EXC_GUARD","rawCodes":[6917529027641081874,2],"namespc":18},
+  "termination" : {"flags":518,"code":2,"namespace":"LIBSYSTEM","indicator":"Application Triggered Fault"},
+  "extMods" : {"caller":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"system":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"targeted":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"warnings":0},
+  "faultingThread" : 1,
+  "threads" : [{"id":11330,"frames":[{"imageOffset":2890,"symbol":"mach_msg2_trap","symbolLocation":10,"imageIndex":3},{"imageOffset":63164,"symbol":"mach_msg2_internal","symbolLocation":83,"imageIndex":3},{"imageOffset":31683,"symbol":"mach_msg_overwrite","symbolLocation":574,"imageIndex":3},{"imageOffset":3643,"symbol":"mach_msg","symbolLocation":19,"imageIndex":3},{"imageOffset":509106,"symbol":"__CFRunLoopServiceMachPort","symbolLocation":145,"imageIndex":4},{"imageOffset":503551,"symbol":"__CFRunLoopRun","symbolLocation":1430,"imageIndex":4},{"imageOffset":500530,"symbol":"CFRunLoopRunSpecific","symbolLocation":536,"imageIndex":4},{"imageOffset":987358,"symbol":"CFRunLoopRun","symbolLocation":40,"imageIndex":4},{"imageOffset":185356,"imageIndex":0},{"imageOffset":25904,"symbol":"start","symbolLocation":3056,"imageIndex":5}],"threadState":{"r13":{"value":21592279046},"rax":{"value":16777263},"rflags":{"value":518},"cpu":{"value":0},"r14":{"value":70381629079552},"rsi":{"value":21592279046},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":8589934592},"r10":{"value":70381629079552},"r9":{"value":70381629079552},"r15":{"value":2},"rbx":{"value":140701948879456},"trap":{"value":133},"err":{"value":16777263},"r11":{"value":518},"rip":{"value":140703252380490},"rbp":{"value":140701948879296},"rsp":{"value":140701948879192},"r12":{"value":70381629079552},"rcx":{"value":140701948879192},"flavor":"x86_THREAD_STATE","rdi":{"value":140701948879456}}},{"triggered":true,"id":11331,"threadState":{"r13":{"value":0},"rax":{"value":33554961},"rflags":{"value":582},"cpu":{"value":0},"r14":{"value":114},"rsi":{"value":2},"r8":{"value":140662361383840},"cr2":{"value":0},"rdx":{"value":123145410618240},"r10":{"value":74},"r9":{"value":0},"r15":{"value":123145410618240},"rbx":{"value":74},"trap":{"value":133},"err":{"value":33554961},"r11":{"value":582},"rip":{"value":140703252427258,"matchesCrashFrame":1},"rbp":{"value":123145410618384},"rsp":{"value":123145410618232},"r12":{"value":123145410618320},"rcx":{"value":123145410618232},"flavor":"x86_THREAD_STATE","rdi":{"value":18}},"frames":[{"imageOffset":49658,"symbol":"os_fault_with_payload","symbolLocation":10,"imageIndex":3},{"imageOffset":1234406,"imageIndex":0},{"imageOffset":835064,"imageIndex":0},{"imageOffset":4838406,"imageIndex":0},{"imageOffset":4844505,"imageIndex":0},{"imageOffset":4707022,"imageIndex":0},{"imageOffset":4706074,"imageIndex":0},{"imageOffset":5817,"symbol":"_dispatch_call_block_and_release","symbolLocation":12,"imageIndex":7},{"imageOffset":96764,"symbol":"_dispatch_client_callout","symbolLocation":6,"imageIndex":7},{"imageOffset":33631,"symbol":"_dispatch_lane_serial_drain","symbolLocation":779,"imageIndex":7},{"imageOffset":36269,"symbol":"_dispatch_lane_invoke","symbolLocation":382,"imageIndex":7},{"imageOffset":72598,"symbol":"_dispatch_root_queue_drain_deferred_wlh","symbolLocation":275,"imageIndex":7},{"imageOffset":70883,"symbol":"_dispatch_workloop_worker_thread","symbolLocation":688,"imageIndex":7},{"imageOffset":10337,"symbol":"_pthread_wqthread","symbolLocation":298,"imageIndex":8},{"imageOffset":6211,"symbol":"start_wqthread","symbolLocation":15,"imageIndex":8}]},{"id":11332,"name":"StackLoop","threadState":{"r13":{"value":4294967552},"rax":{"value":33554737},"rflags":{"value":663},"cpu":{"value":0},"r14":{"value":4410700688},"rsi":{"value":4294967552},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":0},"r10":{"value":0},"r9":{"value":160},"r15":{"value":0},"rbx":{"value":256},"trap":{"value":133},"err":{"value":33554737},"r11":{"value":663},"rip":{"value":140703252391670},"rbp":{"value":123145411694448},"rsp":{"value":123145411694296},"r12":{"value":4410700736},"rcx":{"value":123145411694296},"flavor":"x86_THREAD_STATE","rdi":{"value":4410700688}},"frames":[{"imageOffset":14070,"symbol":"__psynch_cvwait","symbolLocation":10,"imageIndex":3},{"imageOffset":25313,"symbol":"_pthread_cond_wait","symbolLocation":1039,"imageIndex":8},{"imageOffset":835806,"imageIndex":0},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":8},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":8}]},{"id":11333,"frames":[{"imageOffset":6196,"symbol":"start_wqthread","symbolLocation":0,"imageIndex":8}],"threadState":{"r13":{"value":0},"rax":{"value":33554800},"rflags":{"value":512},"cpu":{"value":0},"r14":{"value":0},"rsi":{"value":36611},"r8":{"value":409603},"cr2":{"value":0},"rdx":{"value":123145414926336},"r10":{"value":0},"r9":{"value":18446744073709551615},"r15":{"value":0},"rbx":{"value":123145415450624},"trap":{"value":133},"err":{"value":33554800},"r11":{"value":582},"rip":{"value":140703252633652},"rbp":{"value":0},"rsp":{"value":123145415450624},"r12":{"value":0},"rcx":{"value":0},"flavor":"x86_THREAD_STATE","rdi":{"value":123145415450624}}},{"id":11334,"frames":[{"imageOffset":8838,"symbol":"__workq_kernreturn","symbolLocation":10,"imageIndex":3},{"imageOffset":10426,"symbol":"_pthread_wqthread","symbolLocation":387,"imageIndex":8},{"imageOffset":6211,"symbol":"start_wqthread","symbolLocation":15,"imageIndex":8}],"threadState":{"r13":{"value":0},"rax":{"value":33554800},"rflags":{"value":582},"cpu":{"value":0},"r14":{"value":0},"rsi":{"value":0},"r8":{"value":196616},"cr2":{"value":0},"rdx":{"value":0},"r10":{"value":0},"r9":{"value":196616},"r15":{"value":0},"rbx":{"value":123145409548288},"trap":{"value":133},"err":{"value":33554800},"r11":{"value":582},"rip":{"value":140703252386438},"rbp":{"value":123145409548240},"rsp":{"value":123145409548200},"r12":{"value":0},"rcx":{"value":123145409548200},"flavor":"x86_THREAD_STATE","rdi":{"value":4}}},{"id":11335,"frames":[],"threadState":{"r13":{"value":0},"rax":{"value":0},"rflags":{"value":512},"cpu":{"value":0},"r14":{"value":0},"rsi":{"value":0},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":0},"r10":{"value":0},"r9":{"value":0},"r15":{"value":0},"rbx":{"value":0},"trap":{"value":0},"err":{"value":0},"r11":{"value":0},"rip":{"value":0},"rbp":{"value":0},"rsp":{"value":0},"r12":{"value":0},"rcx":{"value":0},"flavor":"x86_THREAD_STATE","rdi":{"value":0}}}],
+  "usedImages" : [
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4399906816,
+    "size" : 10334208,
+    "uuid" : "e0e562a1-d79a-3d5f-aa52-8ac6eec1c802",
+    "path" : "\/usr\/sbin\/bluetoothd",
+    "name" : "bluetoothd"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4413505536,
+    "size" : 569344,
+    "uuid" : "f18f0e0e-6645-395a-bc9b-313dccb5fb5a",
+    "path" : "\/System\/Library\/PrivateFrameworks\/WirelessDiagnostics.framework\/Versions\/A\/Libraries\/libAWDProtobufBluetooth.dylib",
+    "name" : "libAWDProtobufBluetooth.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4413063168,
+    "CFBundleShortVersionString" : "900.4.2",
+    "CFBundleIdentifier" : "com.apple.iokit.IOUSBLib",
+    "size" : 36864,
+    "uuid" : "54f1624d-6a99-3a83-9c9a-68fb14ab7a02",
+    "path" : "\/System\/Library\/Extensions\/IOUSBHostFamily.kext\/Contents\/PlugIns\/IOUSBLib.bundle\/Contents\/MacOS\/IOUSBLib",
+    "name" : "IOUSBLib",
+    "CFBundleVersion" : "900.4.2"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 140703252377600,
+    "size" : 248608,
+    "uuid" : "42669b25-d200-3f98-924a-47c1135d8bf4",
+    "path" : "\/usr\/lib\/system\/libsystem_kernel.dylib",
+    "name" : "libsystem_kernel.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64h",
+    "base" : 140703253102592,
+    "CFBundleShortVersionString" : "6.9",
+    "CFBundleIdentifier" : "com.apple.CoreFoundation",
+    "size" : 4939747,
+    "uuid" : "d23a9d3b-a476-3d45-a6ab-e4df1eeda35b",
+    "path" : "\/System\/Library\/Frameworks\/CoreFoundation.framework\/Versions\/A\/CoreFoundation",
+    "name" : "CoreFoundation",
+    "CFBundleVersion" : "3603.1.419"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 140703248801792,
+    "size" : 632552,
+    "uuid" : "8b636e0c-5b59-33d2-8753-547c3a7fa74f",
+    "path" : "\/usr\/lib\/dyld",
+    "name" : "dyld"
+  },
+  {
+    "size" : 0,
+    "source" : "A",
+    "base" : 0,
+    "uuid" : "00000000-0000-0000-0000-000000000000"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 140703250894848,
+    "size" : 291642,
+    "uuid" : "9bc18302-2a6a-38a7-8a59-f571d6721bdc",
+    "path" : "\/usr\/lib\/system\/libdispatch.dylib",
+    "name" : "libdispatch.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 140703252627456,
+    "size" : 49112,
+    "uuid" : "2410dcd3-4d92-30b2-96ec-4bd6f78139d4",
+    "path" : "\/usr\/lib\/system\/libsystem_pthread.dylib",
+    "name" : "libsystem_pthread.dylib"
+  }
+],
+  "sharedCache" : {
+  "base" : 140703220326400,
+  "size" : 30064771072,
+  "uuid" : "0faee1e1-7a09-3a16-922e-d6e1663c715f"
+},
+  "vmSummary" : "ReadOnly portion of Libraries: Total=814.6M resident=0K(0%) swapped_out_or_unallocated=814.6M(100%)\nWritable regions: Total=155.4M written=0K(0%) resident=0K(0%) swapped_out=0K(0%) unallocated=155.4M(100%)\n\n                                VIRTUAL   REGION \nREGION TYPE                        SIZE    COUNT (non-coalesced) \n===========                     =======  ======= \nActivity Tracing                   256K        1 \nDispatch continuations            64.0M        1 \nIOKit                               16K        2 \nKernel Alloc Once                    8K        1 \nMALLOC                            80.4M       29 \nMALLOC guard page                   32K        8 \nSQLite page cache                  256K        2 \nSTACK GUARD                       56.0M        5 \nStack                             10.0M        6 \nStack (reserved)                   520K        1         reserved VM address space (unallocated)\nStack Guard                          4K        1 \nVM_ALLOCATE                         28K        3 \n__CTF                               824        1 \n__DATA                            15.9M      602 \n__DATA_CONST                      67.6M      623 \n__DATA_DIRTY                      1493K      196 \n__FONT_DATA                        2352        1 \n__INFO_FILTER                         8        1 \n__LINKEDIT                       162.3M        4 \n__OBJC_RO                         61.3M        1 \n__OBJC_RW                         2396K        3 \n__TEXT                           652.3M      633 \n__TPRO_CONST                         16        2 \nmapped file                       32.7M        6 \nshared memory                      604K        8 \n===========                     =======  ======= \nTOTAL                              1.2G     2141 \nTOTAL, minus reserved VM space     1.2G     2141 \n",
+  "legacyInfo" : {
+  "threadTriggered" : {
+
+  }
+},
+  "logWritingSignature" : "176e8119762cbc83161138b763d29dc0768213a0"
+}
