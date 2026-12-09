@@ -12,6 +12,7 @@
 /Kexts/
 /USBToolBox/
 /GenSMBIOS-master/
+/macos-tools/
 
 # OpenCore runtime logs
 opencore-*.txt
