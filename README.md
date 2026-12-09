@@ -18,15 +18,15 @@ OpenCore `1.0.8` EFI configuration tailored for **ADVAN 1405** (`SU APN21S-140P6
 | Component | Model / ID | Status / Notes |
 | :--- | :--- | :--- |
 | **Laptop / Board** | ADVAN 1405 (`SU APN21S-140P6-CS`, AMI BIOS `10.01`) | SMBIOS: `MacBookPro16,3`, `ProcessorType = 1537` |
-| **CPU** | AMD Ryzen 5 3500U (4C/8T, Zen+ / Picasso) | `AMD_Vanilla` (`Algrey / Zormeister` Fix PAT `15.0+`) + `ForgedInvariant` + `RestrictEvents` (`AMD Ryzen 5 3500U`) |
+| **CPU** | AMD Ryzen 5 3500U (4C/8T, Zen+ / Picasso) | `AMD_Vanilla` (`Algrey / Zormeister` Fix PAT `15.0+`) + `ForgedInvariant` (`RestrictEvents` disabled — see Bluetooth/Brightness note) |
 | **iGPU** | AMD Radeon Vega Mobile (`1002:15D8`, Rev `0x71`) | **Working** with `NootedRed.kext` `0.9.0` (`RELEASE`) + BIOS VRAM **2 GB** + `npci=0x2000` |
-| **Display** | 1920×1200 @ 60Hz eDP (`INX0038` / `F140J50-401`) | **Working** with `SSDT-PNLF.aml` (`_UID = 17`) + `-NRedDPDelay` + `BrightnessKeys.kext` |
+| **Display** | 1920×1200 @ 60Hz eDP (`INX0038` / `F140J50-401`) | **Working** (`0%–100%` smooth dimming) with `SSDT-PNLF.aml` (`_UID = 17`) + `-NRedDPDelay` + `AMDBacklight=1` + `BrightnessKeys.kext` |
 | **Audio** | AMD HD Audio (`1022:15E3`) / Senary SN6140 (`14F1:1F87`, `SUBSYS_14F10393`) | `VoodooHDA_BL.kext` (`3.7.1`, `AllowMSI = True`, `InhibitCache = True`, `oGain = 100`, `NodesToPatch` NID `22`/`25`/`26`) — `Speaker (Analog)` + default `Microphone (Analog)` working; `AppleALC.kext` disabled |
 | **NVMe SSD** | HighRel 256 GB (`1E4B:1202` Maxio MAP1202) | `NVMeFix.kext` |
 | **Keyboard** | Standard PS/2 (`ACPI\MSFT0001`) | `VoodooPS2Controller.kext` (keyboard plugin only) |
 | **Touchpad** | I2C HID (`ACPI\PNP0C50` on `AMDI0010` / `AMDI0030`) | `VoodooI2C.kext` + `VoodooI2CHID.kext` + `SSDT-XOSI.aml` |
 | **Wi-Fi** | Realtek RTL8822CE (`10EC:C822`) | `AirportRTW.kext` (`2.3.3`) + `AMFIPass.kext` + `built-in = <01>` (`DeviceProperties`); use `fix_wifi_lqm.sh` for `apsd`/iMessage |
-| **Bluetooth** | Realtek Bluetooth (`0BDA:C822`) | Experimental (**disabled** by default): `RealtekBluetoothFirmware.kext` + `BlueToolFixup.kext` |
+| **Bluetooth** | Realtek Bluetooth (`0BDA:C822`, BT 5.1 USB) | **Working** with `RealtekBluetoothFirmware.kext` (`1.0.0`) + `BlueToolFixup.kext` (`2.7.2`) + `-btlfxboardid` + BT NVRAM keys (`RestrictEvents.kext` disabled) |
 | **Webcam** | Realtek / SunplusIT USB 2.0 (`0BDA:5830`) | **Working** natively via UVC; optional low-light tuning via `macos-tools/fix_camera_uvc.sh` |
 | **USB** | AMD xHCI `1022:15E0` (`XHC0`) & `1022:15E1` (`XHC1`) | `USBToolBox.kext` + `UTBDefault.kext` (replace with `UTBMap.kext`) |
 
@@ -44,7 +44,7 @@ Generated from the machine's native `DSDT`:
 - `SSDT-XOSI.aml` — `_OSI` override through Windows 10 (enables `\_SB.GPIO` & `\_SB.I2CD` for the I2C touchpad)
 - `SSDT-HPET.aml` — Resolves `HPET` / `PIC` / `TMR` / `RTC0` IRQ conflicts (paired with ACPI patches in `config.plist`)
 - `SSDT-PNLF.aml` — Backlight control (`_UID = 17` / `0x11` for internal eDP compatibility)
-- `SSDT-ALS0.aml` — Fake Ambient Light Sensor (paired with `SMCLightSensor.kext` for backlight persistence)
+- `SSDT-ALS0.aml` — Fake Ambient Light Sensor *(disabled to avoid fake ALS auto-brightness interference on eDP backlight)*
 - `SSDT-SBUS-MCHC.aml` — SMBus compatibility on `\_SB.PCI0.D01E`
 
 #### Drivers & Tools (`EFI/OC/Drivers/`, `EFI/OC/Tools/`)
@@ -53,23 +53,22 @@ Generated from the machine's native `DSDT`:
 
 #### Kexts (`EFI/OC/Kexts/`)
 1. `Lilu.kext` (`1.7.2`)
-2. `AMFIPass.kext` (`1.4.1`)
-3. `AirportRTW.kext` (`2.3.3` Sequoia build)
-4. `VirtualSMC.kext` (`1.3.8`)
-5. `SMCBatteryManager.kext`
-6. `SMCLightSensor.kext` *(for `SSDT-ALS0.aml` backlight persistence)*
+2. `NootedRed.kext` (`0.9.0` `RELEASE` nightly, commit `9ff85a6` — loaded immediately after `Lilu.kext`; do **not** add `WhateverGreen.kext`)
+3. `AMFIPass.kext` (`1.4.1`)
+4. `AirportRTW.kext` (`2.3.3` Sequoia build)
+5. `VirtualSMC.kext` (`1.3.8`)
+6. `SMCBatteryManager.kext`
 7. `SMCRadeonSensors.kext` (`2.4.0`)
 8. `ECEnabler.kext` (`1.0.6`)
 9. `ForgedInvariant.kext` (`1.5.0`)
-10. `NootedRed.kext` (`0.9.0` `RELEASE` nightly, commit `9ff85a6` — do **not** add `WhateverGreen.kext`)
-11. `VoodooHDA_BL.kext` (`3.7.1`) *(replaces `AppleALC.kext` `1.9.8`, which is disabled because `14F1:1F87` is not in upstream `1.9.8`)*
-12. `NVMeFix.kext` (`1.1.3`)
-13. `RestrictEvents.kext` (`1.1.6`) *(patches CPU brand name to `AMD Ryzen 5 3500U` via NVRAM `revcpu` / `revcpuname`)*
-14. `BrightnessKeys.kext` (`1.0.3`)
-15. `USBToolBox.kext` (`1.2.0`) + `UTBDefault.kext`
-16. `RealtekBluetoothFirmware.kext` (`1.0.0`, patched for `0BDA:C822`) + `BlueToolFixup.kext` (`2.7.2`) *(experimental, disabled by default)*
-17. `VoodooPS2Controller.kext` (`2.3.7` — only `VoodooPS2Keyboard.kext` enabled)
-18. `VoodooI2C.kext` (`2.9.1` — `VoodooGPIO`, `VoodooI2CServices`, `VoodooInput`) + `VoodooI2CHID.kext`
+10. `VoodooHDA_BL.kext` (`3.7.1`) *(replaces `AppleALC.kext` `1.9.8`, which is disabled because `14F1:1F87` is not in upstream `1.9.8`)*
+11. `NVMeFix.kext` (`1.1.3`)
+12. `BrightnessKeys.kext` (`1.0.3`)
+13. `USBToolBox.kext` (`1.2.0`) + `UTBDefault.kext`
+14. `RealtekBluetoothFirmware.kext` (`1.0.0`, embeds RTL8822CU firmware for `0BDA:C822`) + `BlueToolFixup.kext` (`2.7.2`, paired with `-btlfxboardid`)
+15. `VoodooPS2Controller.kext` (`2.3.7` — only `VoodooPS2Keyboard.kext` enabled)
+16. `VoodooI2C.kext` (`2.9.1` — `VoodooGPIO`, `VoodooI2CServices`, `VoodooInput`) + `VoodooI2CHID.kext`
+- *Disabled in `config.plist`:* `AppleALC.kext`, `SMCLightSensor.kext` (fake ALS interference), and `RestrictEvents.kext` (`_cs_validate_page` conflict with `BlueToolFixup.kext` that breaks `1%–90%` brightness control)
 
 ### BIOS Prerequisites
 - **Secure Boot:** Disabled
@@ -81,7 +80,7 @@ Generated from the machine's native `DSDT`:
 
 1. **Fresh macOS Recovery / Installer:**
    - During the initial macOS Recovery/Installer boot, add `-NRedOff` temporarily to `NVRAM -> Add -> 7C436110-AB2A-4BBB-A880-FE41995C9F82 -> boot-args` to avoid recovery black screens.
-   - Once macOS is installed on the internal NVMe SSD, remove `-NRedOff` to restore the default accelerated `boot-args` (`-v npci=0x2000 -NRedDPDelay`).
+   - Once macOS is installed on the internal NVMe SSD, remove `-NRedOff` to restore the default accelerated `boot-args` (`-v npci=0x2000 -NRedDPDelay AMDBacklight=1 -btlfxboardid`).
 
 2. **Prevent Sequoia Wallpaper / Compute Freezes (`fix_gpu_freeze.sh`):**
    - On macOS Sonoma/Sequoia, `NootedRed` can hang in `computeUQ0`/`computeUQ5` (`[VTMTSComputeFunction]`) when opening dynamic wallpapers or Memoji/Avatar pickers (`ChefKissInc/NootedRed#235`), causing `GPU Reset` / `WindowServer` freezes.
@@ -95,8 +94,9 @@ Generated from the machine's native `DSDT`:
      - **VS Code / Antigravity IDE:** set `"disable-hardware-acceleration": true` in `~/.vscode/argv.json` or `~/.antigravity-ide/argv.json`, and `"terminal.integrated.gpuAcceleration": "off"` in User `settings.json`, then fully quit (`Cmd+Q`) and relaunch.
      - **Chromium browsers:** disable *Use graphics acceleration when available*, launch with `--disable-gpu`, or use **Safari**.
 
-3. **Display & Troubleshooting Notes:**
+3. **Display, Bluetooth & Troubleshooting Notes:**
    - Do **not** use `NootedRed v0.8.10` on Sequoia `15.8.x` — it triggers `AMDRadeonAccelerator` `0xe00002bc` black screens after PIN login; `v0.9.0` (`RELEASE`) resolves this.
+   - **Bluetooth (`0BDA:C822`) + Brightness compatibility:** On macOS Sequoia (`Darwin 24`), `BlueToolFixup.kext` `2.7.2` requires `-btlfxboardid` in `boot-args` (plus NVRAM `bluetoothExternalDongleFailed = <00>` and `bluetoothInternalControllerInfo = 14 zero bytes`) so `bluetoothd` uses USB transport instead of PCIe transport on `MacBookPro16,3`. Keep **`RestrictEvents.kext` disabled** whenever `BlueToolFixup.kext` is enabled — both hook `_cs_validate_page` via `Lilu` and cause `1%–90%` eDP backlight dimming to stall.
    - Always run **Reset NVRAM** (press `Space` in OpenCore picker) after changing kexts or `config.plist`.
    - OpenCore is configured for fast boot (`Target = 0`, `AppleDebug = False`, `Timeout = 2`). Once stable, you can remove `-v` from `boot-args`.
 
@@ -172,15 +172,15 @@ Konfigurasi EFI OpenCore `1.0.8` yang disesuaikan khusus untuk laptop **ADVAN 14
 | Komponen | Model / ID | Status / Catatan |
 | :--- | :--- | :--- |
 | **Laptop / Board** | ADVAN 1405 (`SU APN21S-140P6-CS`, AMI BIOS `10.01`) | SMBIOS: `MacBookPro16,3`, `ProcessorType = 1537` |
-| **CPU** | AMD Ryzen 5 3500U (4C/8T, Zen+ / Picasso) | Patch `AMD_Vanilla` (`Algrey / Zormeister` Fix PAT `15.0+`) + `ForgedInvariant` + `RestrictEvents` (`AMD Ryzen 5 3500U`) |
+| **CPU** | AMD Ryzen 5 3500U (4C/8T, Zen+ / Picasso) | Patch `AMD_Vanilla` (`Algrey / Zormeister` Fix PAT `15.0+`) + `ForgedInvariant` (`RestrictEvents` nonaktif — lihat catatan Bluetooth/Brightness) |
 | **iGPU** | AMD Radeon Vega Mobile (`1002:15D8`, Rev `0x71`) | **Aktif** dengan `NootedRed.kext` `0.9.0` (`RELEASE`) + VRAM BIOS **2 GB** + `npci=0x2000` |
-| **Layar** | 1920×1200 @ 60Hz eDP (`INX0038` / `F140J50-401`) | **Aktif** dengan `SSDT-PNLF.aml` (`_UID = 17`) + `-NRedDPDelay` + `BrightnessKeys.kext` |
+| **Layar** | 1920×1200 @ 60Hz eDP (`INX0038` / `F140J50-401`) | **Aktif** (redup mulus `0%–100%`) dengan `SSDT-PNLF.aml` (`_UID = 17`) + `-NRedDPDelay` + `AMDBacklight=1` + `BrightnessKeys.kext` |
 | **Audio** | AMD HD Audio (`1022:15E3`) / Senary SN6140 (`14F1:1F87`, `SUBSYS_14F10393`) | `VoodooHDA_BL.kext` (`3.7.1`, `AllowMSI = True`, `InhibitCache = True`, `oGain = 100`, `NodesToPatch` NID `22`/`25`/`26`) — `Speaker (Analog)` + default `Microphone (Analog)` aktif; `AppleALC.kext` nonaktif |
 | **NVMe SSD** | HighRel 256 GB (`1E4B:1202` Maxio MAP1202) | `NVMeFix.kext` |
 | **Keyboard** | Standard PS/2 (`ACPI\MSFT0001`) | `VoodooPS2Controller.kext` (hanya plugin keyboard aktif) |
 | **Touchpad** | I2C HID (`ACPI\PNP0C50` pada `AMDI0010` / `AMDI0030`) | `VoodooI2C.kext` + `VoodooI2CHID.kext` + `SSDT-XOSI.aml` |
 | **Wi-Fi** | Realtek RTL8822CE (`10EC:C822`) | `AirportRTW.kext` (`2.3.3`) + `AMFIPass.kext` + `built-in = <01>` (`DeviceProperties`); pakai `fix_wifi_lqm.sh` untuk `apsd`/iMessage |
-| **Bluetooth** | Realtek Bluetooth (`0BDA:C822`) | Eksperimental (**nonaktif** secara default): `RealtekBluetoothFirmware.kext` + `BlueToolFixup.kext` |
+| **Bluetooth** | Realtek Bluetooth (`0BDA:C822`, BT 5.1 USB) | **Aktif** dengan `RealtekBluetoothFirmware.kext` (`1.0.0`) + `BlueToolFixup.kext` (`2.7.2`) + `-btlfxboardid` + key NVRAM BT (`RestrictEvents.kext` nonaktif) |
 | **Webcam** | Realtek / SunplusIT USB 2.0 (`0BDA:5830`) | **Aktif** native (UVC); opsional tuning cahaya redup lewat `macos-tools/fix_camera_uvc.sh` |
 | **USB** | AMD xHCI `1022:15E0` (`XHC0`) & `1022:15E1` (`XHC1`) | `USBToolBox.kext` + `UTBDefault.kext` (ganti dengan `UTBMap.kext`) |
 
@@ -198,7 +198,7 @@ Dihasilkan langsung dari `DSDT` asli mesin ini:
 - `SSDT-XOSI.aml` — Override `_OSI` hingga Windows 10 (mengaktifkan `\_SB.GPIO` & `\_SB.I2CD` untuk touchpad I2C)
 - `SSDT-HPET.aml` — Mengatasi konflik IRQ `HPET` / `PIC` / `TMR` / `RTC0` (berpasangan dengan patch ACPI di `config.plist`)
 - `SSDT-PNLF.aml` — Kontrol kecerahan layar (`_UID = 17` / `0x11` untuk kompatibilitas panel eDP internal)
-- `SSDT-ALS0.aml` — Sensor cahaya virtual (berpasangan dengan `SMCLightSensor.kext` untuk persistensi kecerahan layar)
+- `SSDT-ALS0.aml` — Sensor cahaya virtual *(dinonaktifkan agar tidak memicu gangguan auto-brightness pada panel eDP)*
 - `SSDT-SBUS-MCHC.aml` — Kompatibilitas SMBus pada `\_SB.PCI0.D01E`
 
 #### Drivers & Tools (`EFI/OC/Drivers/`, `EFI/OC/Tools/`)
@@ -207,23 +207,22 @@ Dihasilkan langsung dari `DSDT` asli mesin ini:
 
 #### Kexts (`EFI/OC/Kexts/`)
 1. `Lilu.kext` (`1.7.2`)
-2. `AMFIPass.kext` (`1.4.1`)
-3. `AirportRTW.kext` (`2.3.3` versi Sequoia)
-4. `VirtualSMC.kext` (`1.3.8`)
-5. `SMCBatteryManager.kext`
-6. `SMCLightSensor.kext` *(untuk `SSDT-ALS0.aml` persistensi brightness)*
+2. `NootedRed.kext` (`0.9.0` nightly `RELEASE`, commit `9ff85a6` — dimuat tepat setelah `Lilu.kext`; **jangan** pasang `WhateverGreen.kext`)
+3. `AMFIPass.kext` (`1.4.1`)
+4. `AirportRTW.kext` (`2.3.3` versi Sequoia)
+5. `VirtualSMC.kext` (`1.3.8`)
+6. `SMCBatteryManager.kext`
 7. `SMCRadeonSensors.kext` (`2.4.0`)
 8. `ECEnabler.kext` (`1.0.6`)
 9. `ForgedInvariant.kext` (`1.5.0`)
-10. `NootedRed.kext` (`0.9.0` nightly `RELEASE`, commit `9ff85a6` — **jangan** pasang `WhateverGreen.kext`)
-11. `VoodooHDA_BL.kext` (`3.7.1`) *(menggantikan `AppleALC.kext` `1.9.8` yang dinonaktifkan karena codec `14F1:1F87` belum masuk rilis upstream `1.9.8`)*
-12. `NVMeFix.kext` (`1.1.3`)
-13. `RestrictEvents.kext` (`1.1.6`) *(menampilkan nama CPU `AMD Ryzen 5 3500U` di About This Mac lewat `revcpu` / `revcpuname`)*
-14. `BrightnessKeys.kext` (`1.0.3`)
-15. `USBToolBox.kext` (`1.2.0`) + `UTBDefault.kext`
-16. `RealtekBluetoothFirmware.kext` (`1.0.0`, dipatch untuk `0BDA:C822`) + `BlueToolFixup.kext` (`2.7.2`) *(eksperimental, nonaktif secara default)*
-17. `VoodooPS2Controller.kext` (`2.3.7` — hanya `VoodooPS2Keyboard.kext` aktif)
-18. `VoodooI2C.kext` (`2.9.1` — `VoodooGPIO`, `VoodooI2CServices`, `VoodooInput`) + `VoodooI2CHID.kext`
+10. `VoodooHDA_BL.kext` (`3.7.1`) *(menggantikan `AppleALC.kext` `1.9.8` yang dinonaktifkan karena codec `14F1:1F87` belum masuk rilis upstream `1.9.8`)*
+11. `NVMeFix.kext` (`1.1.3`)
+12. `BrightnessKeys.kext` (`1.0.3`)
+13. `USBToolBox.kext` (`1.2.0`) + `UTBDefault.kext`
+14. `RealtekBluetoothFirmware.kext` (`1.0.0`, memuat firmware RTL8822CU untuk `0BDA:C822`) + `BlueToolFixup.kext` (`2.7.2`, berpasangan dengan `-btlfxboardid`)
+15. `VoodooPS2Controller.kext` (`2.3.7` — hanya `VoodooPS2Keyboard.kext` aktif)
+16. `VoodooI2C.kext` (`2.9.1` — `VoodooGPIO`, `VoodooI2CServices`, `VoodooInput`) + `VoodooI2CHID.kext`
+- *Dinonaktifkan di `config.plist`:* `AppleALC.kext`, `SMCLightSensor.kext` (gangguan fake ALS), dan `RestrictEvents.kext` (bentrok hook `_cs_validate_page` dengan `BlueToolFixup.kext` yang membuat brightness `1%–90%` macet)
 
 ### Prasyarat BIOS
 - **Secure Boot:** Disabled
@@ -235,7 +234,7 @@ Dihasilkan langsung dari `DSDT` asli mesin ini:
 
 1. **Boot Recovery / Installer Awal:**
    - Saat proses instalasi awal lewat macOS Recovery/Installer, tambahkan `-NRedOff` sementara di `NVRAM -> Add -> 7C436110-AB2A-4BBB-A880-FE41995C9F82 -> boot-args` agar tidak black screen di layar installer.
-   - Setelah macOS terpasang di NVMe SSD, hapus `-NRedOff` agar kembali ke `boot-args` akselerasi penuh (`-v npci=0x2000 -NRedDPDelay`).
+   - Setelah macOS terpasang di NVMe SSD, hapus `-NRedOff` agar kembali ke `boot-args` akselerasi penuh (`-v npci=0x2000 -NRedDPDelay AMDBacklight=1 -btlfxboardid`).
 
 2. **Mencegah Freeze Wallpaper / Compute di Sequoia (`fix_gpu_freeze.sh`):**
    - Di macOS Sonoma/Sequoia, `NootedRed` bisa hang pada `computeUQ0`/`computeUQ5` (`[VTMTSComputeFunction]`) saat membuka wallpaper dinamis atau pemilih avatar/Memoji (`ChefKissInc/NootedRed#235`), memicu `GPU Reset` dan *freeze* pada `WindowServer`.
@@ -249,8 +248,9 @@ Dihasilkan langsung dari `DSDT` asli mesin ini:
      - **VS Code / Antigravity IDE:** tambahkan `"disable-hardware-acceleration": true` di `~/.vscode/argv.json` atau `~/.antigravity-ide/argv.json`, serta `"terminal.integrated.gpuAcceleration": "off"` di `settings.json`, lalu quit penuh (`Cmd+Q`) dan buka ulang.
      - **Browser Chromium:** matikan *Use graphics acceleration when available*, jalankan dengan `--disable-gpu`, atau gunakan **Safari**.
 
-3. **Troubleshooting Display & Kecepatan Boot:**
+3. **Troubleshooting Display, Bluetooth & Kecepatan Boot:**
    - **Jangan** memakai `NootedRed v0.8.10` di Sequoia `15.8.x` — versi lama memicu error `AMDRadeonAccelerator` `0xe00002bc` (layar hitam setelah login PIN); versi `v0.9.0` (`RELEASE`) mengatasi masalah ini.
+   - **Kompatibilitas Bluetooth (`0BDA:C822`) + Brightness:** Di macOS Sequoia (`Darwin 24`), `BlueToolFixup.kext` `2.7.2` membutuhkan `-btlfxboardid` di `boot-args` (serta key NVRAM `bluetoothExternalDongleFailed = <00>` dan `bluetoothInternalControllerInfo = 14 byte nol`) agar `bluetoothd` memakai transport USB alih-alih PCIe pada SMBIOS `MacBookPro16,3`. Pastikan **`RestrictEvents.kext` tetap nonaktif** saat `BlueToolFixup.kext` aktif — keduanya sama-sama meng-hook `_cs_validate_page` di `Lilu` dan memicu bug kecerahan `1%–90%` macet.
    - Selalu pilih **Reset NVRAM** (tekan **Spasi** di OpenCore picker) setiap selesai mengubah kext atau `config.plist`.
    - OpenCore sudah diset untuk boot cepat (`Target = 0`, `AppleDebug = False`, `Timeout = 2`). Jika sudah stabil, `-v` pada `boot-args` boleh dihapus agar langsung tampil logo Apple.
 
@@ -313,7 +313,7 @@ Dihasilkan langsung dari `DSDT` asli mesin ini:
 ---
 
 ## Credits
-- [Acidanthera](https://github.com/acidanthera) (`OpenCorePkg`, `Lilu`, `VirtualSMC`, `AppleALC`, `NVMeFix`, `RestrictEvents`, `BrightnessKeys`, `VoodooPS2`, `OcBinaryData`)
+- [Acidanthera](https://github.com/acidanthera) (`OpenCorePkg`, `Lilu`, `VirtualSMC`, `AppleALC`, `NVMeFix`, `RestrictEvents`, `BrcmPatchRAM / BlueToolFixup`, `BrightnessKeys`, `VoodooPS2`, `OcBinaryData`)
 - [ChefKissInc](https://github.com/ChefKissInc) (`NootedRed`, `ForgedInvariant`, `SMCRadeonSensors`)
 - [CloverHackyColor](https://github.com/CloverHackyColor/VoodooHDA) (`VoodooHDA_BL`)
 - [AMD-OSX](https://github.com/AMD-OSX/AMD_Vanilla) (`AMD_Vanilla` kernel patches)
