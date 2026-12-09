@@ -794,9 +794,9 @@
 				<key>BundlePath</key>
 				<string>RealtekBluetoothFirmware.kext</string>
 				<key>Comment</key>
-				<string>Disabled - focus on GPU acceleration first</string>
+				<string>Realtek RTL8822CE (0BDA:C822) Bluetooth firmware loader</string>
 				<key>Enabled</key>
-				<false/>
+				<true/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/RealtekBluetoothFirmware</string>
 				<key>MaxKernel</key>
@@ -812,9 +812,9 @@
 				<key>BundlePath</key>
 				<string>BlueToolFixup.kext</string>
 				<key>Comment</key>
-				<string>Disabled - focus on GPU acceleration first</string>
+				<string>Acidanthera BlueToolFixup for non-Apple USB Bluetooth on Sequoia</string>
 				<key>Enabled</key>
-				<false/>
+				<true/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/BlueToolFixup</string>
 				<key>MaxKernel</key>
@@ -2282,8 +2282,16 @@
 				<data>
 				Rg==
 				</data>
+				<key>bluetoothExternalDongleFailed</key>
+				<data>
+				AA==
+				</data>
+				<key>bluetoothInternalControllerInfo</key>
+				<data>
+				AAAAAAAAAAAAAAAAAAA=
+				</data>
 				<key>boot-args</key>
-				<string>-v npci=0x2000 -NRedDPDelay</string>
+				<string>-v npci=0x2000 -NRedDPDelay -btlfxallowanyaddr</string>
 				<key>csr-active-config</key>
 				<data>
 				AAAAAA==
@@ -2312,6 +2320,8 @@
 			<array>
 				<string>boot-args</string>
 				<string>ForceDisplayRotationInEFI</string>
+				<string>bluetoothExternalDongleFailed</string>
+				<string>bluetoothInternalControllerInfo</string>
 			</array>
 		</dict>
 		<key>LegacyOverwrite</key>
