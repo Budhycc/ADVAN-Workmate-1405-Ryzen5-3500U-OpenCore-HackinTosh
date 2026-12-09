@@ -36,6 +36,7 @@ OpenCore `1.0.8` EFI configuration tailored for **ADVAN 1405** (`SU APN21S-140P6
 - `macos-tools/fix_gpu_freeze.sh` — macOS Sequoia anti-freeze script (disables CoreMedia `allowMetalTransferSession`, enables `Reduce transparency` & `Reduce motion`, disables screen saver, and resets crashed Wallpaper cache in Desktop or Recovery Mode)
 - `macos-tools/fix_wifi_lqm.sh` — Fixes `AirportRTW` `LinkQuality = -2` on Sequoia via LaunchDaemon so Apple Push Service (`apsd`), iMessage, FaceTime, and Find My work over Wi-Fi (`en0`)
 - `macos-tools/fix_camera_uvc.sh` — Optional UVC camera tuning tool for the built-in `0BDA:5830` webcam (improves low-light exposure, 50 Hz anti-flicker, brightness/contrast, with `--brighter`, `--reset`, and `--install-autostart`)
+- `macos-tools/fix_sleep.sh` — Disables `hibernatemode`, `standby`, `autopoweroff`, `tcpkeepalive`, `powernap`, and `proximitywake` via `pmset` so macOS enters S3 sleep cleanly instead of lingering in `DarkWake` (`--ac-autosleep`, `--status`, `--restore`)
 
 #### ACPI (`EFI/OC/ACPI/`)
 Generated from the machine's native `DSDT`:
@@ -190,6 +191,7 @@ Konfigurasi EFI OpenCore `1.0.8` yang disesuaikan khusus untuk laptop **ADVAN 14
 - `macos-tools/fix_gpu_freeze.sh` — Script anti-freeze Sequoia (menonaktifkan CoreMedia `allowMetalTransferSession`, mengaktifkan `Reduce transparency` & `Reduce motion`, mematikan screen saver, serta mereset cache Wallpaper yang bikin crash baik di mode Desktop maupun Recovery)
 - `macos-tools/fix_wifi_lqm.sh` — Memperbaiki `LinkQuality = -2` pada `AirportRTW` di Sequoia lewat LaunchDaemon agar Apple Push Service (`apsd`), iMessage, FaceTime, dan Find My aktif via Wi-Fi (`en0`)
 - `macos-tools/fix_camera_uvc.sh` — Tool opsional tuning UVC kamera bawaan `0BDA:5830` (mengatur auto-exposure cahaya redup, anti-flicker 50 Hz, brightness/contrast; mendukung `--brighter`, `--reset`, dan `--install-autostart`)
+- `macos-tools/fix_sleep.sh` — Menonaktifkan `hibernatemode`, `standby`, `autopoweroff`, `tcpkeepalive`, `powernap`, dan `proximitywake` lewat `pmset` agar macOS langsung masuk S3 sleep tanpa tertahan `DarkWake` (mendukung `--ac-autosleep`, `--status`, `--restore`)
 
 #### ACPI (`EFI/OC/ACPI/`)
 Dihasilkan langsung dari `DSDT` asli mesin ini:
