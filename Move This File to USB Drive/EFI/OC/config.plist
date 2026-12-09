@@ -660,11 +660,29 @@
 				<key>BundlePath</key>
 				<string>AppleALC.kext</string>
 				<key>Comment</key>
-				<string>Senary CX8070 HD Audio</string>
+				<string>Disabled - 14F1:1F87 (SN6140) unsupported in AppleALC 1.9.8; using VoodooHDA_BL</string>
+				<key>Enabled</key>
+				<false/>
+				<key>ExecutablePath</key>
+				<string>Contents/MacOS/AppleALC</string>
+				<key>MaxKernel</key>
+				<string></string>
+				<key>MinKernel</key>
+				<string></string>
+				<key>PlistPath</key>
+				<string>Contents/Info.plist</string>
+			</dict>
+			<dict>
+				<key>Arch</key>
+				<string>x86_64</string>
+				<key>BundlePath</key>
+				<string>VoodooHDA_BL.kext</string>
+				<key>Comment</key>
+				<string>Senary SN6140 (14F1:1F87) on AMD 1022:15E3 via standalone VoodooHDA 3.7.1</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
-				<string>Contents/MacOS/AppleALC</string>
+				<string>Contents/MacOS/VoodooHDA_BL</string>
 				<key>MaxKernel</key>
 				<string></string>
 				<key>MinKernel</key>
@@ -2251,7 +2269,7 @@
 				Rg==
 				</data>
 				<key>boot-args</key>
-				<string>-v npci=0x2000 alcid=15 -NRedDPDelay</string>
+				<string>-v npci=0x2000 -NRedDPDelay</string>
 				<key>csr-active-config</key>
 				<data>
 				AAAAAA==
@@ -2344,7 +2362,7 @@
 			<key>SystemSerialNumber</key>
 			<string>C02DTAYLP3XY</string>
 			<key>SystemUUID</key>
-			<string>90E9C8A0-5018-49AA-B5AE-6EA2622F4C07</string>
+			<string>76B448D5-4248-4FE4-86B9-B43706A12F5A</string>
 		</dict>
 		<key>UpdateDataHub</key>
 		<true/>
