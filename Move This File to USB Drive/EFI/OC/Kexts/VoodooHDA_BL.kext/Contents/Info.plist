@@ -47,7 +47,7 @@
 		<key>VoodooHDA</key>
 		<dict>
 			<key>AllowMSI</key>
-			<true/>
+			<false/>
 			<key>Boost</key>
 			<integer>1</integer>
 			<key>CFBundleIdentifier</key>
@@ -67,11 +67,13 @@
 			<key>IOUserClientClass</key>
 			<string>VoodooHDAUserClient</string>
 			<key>InhibitCache</key>
-			<false/>
+			<true/>
 			<key>LayoutId</key>
 			<integer>0</integer>
 			<key>MixerValues</key>
 			<dict>
+				<key>Main</key>
+				<integer>95</integer>
 				<key>PCM</key>
 				<integer>95</integer>
 				<key>Rec</key>
@@ -80,6 +82,8 @@
 				<integer>0</integer>
 				<key>iMix</key>
 				<integer>95</integer>
+				<key>oGain</key>
+				<integer>100</integer>
 			</dict>
 			<key>NodesToPatch</key>
 			<array/>
@@ -92,9 +96,9 @@
 			<key>VoodooHDAEnableHalfVolumeFix</key>
 			<false/>
 			<key>VoodooHDAEnableMuteFix</key>
-			<false/>
+			<true/>
 			<key>VoodooHDAEnableVolumeChangeFix</key>
-			<false/>
+			<true/>
 			<key>VoodooHDAVerboseLevel</key>
 			<integer>0</integer>
 		</dict>
