@@ -2291,7 +2291,7 @@
 				AAAAAAAAAAAAAAAAAAA=
 				</data>
 				<key>boot-args</key>
-				<string>-v npci=0x2000 -NRedDPDelay AMDBacklight=1 -btlfxboardid</string>
+				<string>-v npci=0x2000 -NRedDPDelay AMDBacklight=1 -btlfxboardid ps2kbdonly=1</string>
 				<key>csr-active-config</key>
 				<data>
 				AAAAAA==
