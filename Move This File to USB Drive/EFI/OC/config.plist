@@ -48,9 +48,9 @@
 			</dict>
 			<dict>
 				<key>Comment</key>
-				<string>Faked Ambient Light Sensor for backlight persistence</string>
+				<string>Disabled - fake ALS0 triggers auto-brightness interference on eDP backlight</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>Path</key>
 				<string>SSDT-ALS0.aml</string>
 			</dict>
@@ -578,9 +578,9 @@
 				<key>BundlePath</key>
 				<string>SMCLightSensor.kext</string>
 				<key>Comment</key>
-				<string>VirtualSMC Ambient Light Sensor plugin for SSDT-ALS0</string>
+				<string>Disabled - fake ALS0 triggers auto-brightness interference on eDP backlight</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/SMCLightSensor</string>
 				<key>MaxKernel</key>
