@@ -95,6 +95,22 @@
 					<key>Config</key>
 					<string>0x0421401f</string>
 				</dict>
+				<dict>
+					<key>Codec</key>
+					<integer>0</integer>
+					<key>Node</key>
+					<integer>25</integer>
+					<key>Config</key>
+					<string>0x04a1902f</string>
+				</dict>
+				<dict>
+					<key>Codec</key>
+					<integer>0</integer>
+					<key>Node</key>
+					<integer>26</integer>
+					<key>Config</key>
+					<string>0x90a72120</string>
+				</dict>
 			</array>
 			<key>Noise</key>
 			<integer>0</integer>
