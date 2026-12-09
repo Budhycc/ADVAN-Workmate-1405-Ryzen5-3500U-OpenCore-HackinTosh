@@ -2291,7 +2291,7 @@
 				AAAAAAAAAAAAAAAAAAA=
 				</data>
 				<key>boot-args</key>
-				<string>-v npci=0x2000 -NRedDPDelay -btlfxallowanyaddr</string>
+				<string>-v npci=0x2000 -NRedDPDelay -btlfxboardid -btlfxallowanyaddr</string>
 				<key>csr-active-config</key>
 				<data>
 				AAAAAA==
