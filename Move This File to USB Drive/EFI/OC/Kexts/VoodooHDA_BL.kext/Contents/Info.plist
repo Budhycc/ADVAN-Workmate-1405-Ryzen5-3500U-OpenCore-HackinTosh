@@ -47,7 +47,7 @@
 		<key>VoodooHDA</key>
 		<dict>
 			<key>AllowMSI</key>
-			<false/>
+			<true/>
 			<key>Boost</key>
 			<integer>1</integer>
 			<key>CFBundleIdentifier</key>
@@ -86,7 +86,16 @@
 				<integer>100</integer>
 			</dict>
 			<key>NodesToPatch</key>
-			<array/>
+			<array>
+				<dict>
+					<key>Codec</key>
+					<integer>0</integer>
+					<key>Node</key>
+					<integer>22</integer>
+					<key>Config</key>
+					<string>0x0421401f</string>
+				</dict>
+			</array>
 			<key>Noise</key>
 			<integer>0</integer>
 			<key>Vectorize</key>
@@ -100,7 +109,7 @@
 			<key>VoodooHDAEnableVolumeChangeFix</key>
 			<true/>
 			<key>VoodooHDAVerboseLevel</key>
-			<integer>0</integer>
+			<integer>3</integer>
 		</dict>
 		<key>VoodooHDA-HDMI</key>
 		<dict>
