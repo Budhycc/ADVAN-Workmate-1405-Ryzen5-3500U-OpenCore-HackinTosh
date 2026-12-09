@@ -21,18 +21,21 @@ OpenCore `1.0.8` EFI configuration tailored for **ADVAN 1405** (`SU APN21S-140P6
 | **CPU** | AMD Ryzen 5 3500U (4C/8T, Zen+ / Picasso) | `AMD_Vanilla` (`Algrey / Zormeister` Fix PAT `15.0+`) + `ForgedInvariant` + `RestrictEvents` (`AMD Ryzen 5 3500U`) |
 | **iGPU** | AMD Radeon Vega Mobile (`1002:15D8`, Rev `0x71`) | **Working** with `NootedRed.kext` `0.9.0` (`RELEASE`) + BIOS VRAM **2 GB** + `npci=0x2000` |
 | **Display** | 1920×1200 @ 60Hz eDP (`INX0038` / `F140J50-401`) | **Working** with `SSDT-PNLF.aml` (`_UID = 17`) + `-NRedDPDelay` + `BrightnessKeys.kext` |
-| **Audio** | AMD HD Audio (`1022:15E3`) / Senary SN6140 (`14F1:1F87`, `SUBSYS_14F10393`) | `VoodooHDA_BL.kext` (`3.7.1`, `AllowMSI = True`, `InhibitCache = True`, `oGain = 100`, `NodesToPatch` NID `22` `0x0421401f`) — `AppleALC.kext` disabled |
+| **Audio** | AMD HD Audio (`1022:15E3`) / Senary SN6140 (`14F1:1F87`, `SUBSYS_14F10393`) | `VoodooHDA_BL.kext` (`3.7.1`, `AllowMSI = True`, `InhibitCache = True`, `oGain = 100`, `NodesToPatch` NID `22`/`25`/`26`) — `Speaker (Analog)` + default `Microphone (Analog)` working; `AppleALC.kext` disabled |
 | **NVMe SSD** | HighRel 256 GB (`1E4B:1202` Maxio MAP1202) | `NVMeFix.kext` |
 | **Keyboard** | Standard PS/2 (`ACPI\MSFT0001`) | `VoodooPS2Controller.kext` (keyboard plugin only) |
 | **Touchpad** | I2C HID (`ACPI\PNP0C50` on `AMDI0010` / `AMDI0030`) | `VoodooI2C.kext` + `VoodooI2CHID.kext` + `SSDT-XOSI.aml` |
-| **Wi-Fi** | Realtek RTL8822CE (`10EC:C822`) | Experimental: `AirportRTW.kext` + `AMFIPass.kext` |
+| **Wi-Fi** | Realtek RTL8822CE (`10EC:C822`) | `AirportRTW.kext` (`2.3.3`) + `AMFIPass.kext` + `built-in = <01>` (`DeviceProperties`); use `fix_wifi_lqm.sh` for `apsd`/iMessage |
 | **Bluetooth** | Realtek Bluetooth (`0BDA:C822`) | Experimental (**disabled** by default): `RealtekBluetoothFirmware.kext` + `BlueToolFixup.kext` |
+| **Webcam** | Realtek / SunplusIT USB 2.0 (`0BDA:5830`) | **Working** natively via UVC; optional low-light tuning via `macos-tools/fix_camera_uvc.sh` |
 | **USB** | AMD xHCI `1022:15E0` (`XHC0`) & `1022:15E1` (`XHC1`) | `USBToolBox.kext` + `UTBDefault.kext` (replace with `UTBMap.kext`) |
 
 ### Contents (`Move This File to USB Drive/`)
 
 - `EFI/BOOT/` & `EFI/OC/` — OpenCore `1.0.8` EFI (`LauncherOption = Full`, `ScanPolicy = 0`, `Timeout = 2`)
 - `macos-tools/fix_gpu_freeze.sh` — macOS Sequoia anti-freeze script (disables CoreMedia `allowMetalTransferSession`, enables `Reduce transparency` & `Reduce motion`, disables screen saver, and resets crashed Wallpaper cache in Desktop or Recovery Mode)
+- `macos-tools/fix_wifi_lqm.sh` — Fixes `AirportRTW` `LinkQuality = -2` on Sequoia via LaunchDaemon so Apple Push Service (`apsd`), iMessage, FaceTime, and Find My work over Wi-Fi (`en0`)
+- `macos-tools/fix_camera_uvc.sh` — Optional UVC camera tuning tool for the built-in `0BDA:5830` webcam (improves low-light exposure, 50 Hz anti-flicker, brightness/contrast, with `--brighter`, `--reset`, and `--install-autostart`)
 
 #### ACPI (`EFI/OC/ACPI/`)
 Generated from the machine's native `DSDT`:
@@ -88,7 +91,9 @@ Generated from the machine's native `DSDT`:
      ```
    - This sets `allowMetalTransferSession -bool NO` on `/Library/Preferences/com.apple.coremedia`, enables **Reduce transparency** & **Reduce motion**, disables Screen Saver, and resets the Wallpaper store if run from Recovery Mode (or Desktop).
    - **If you already chose a crashing wallpaper and freeze at login:** either run `bash /Volumes/*/macos-tools/fix_gpu_freeze.sh` in **Recovery Mode -> Utilities -> Terminal**, or temporarily add `-NRedOff` to `boot-args` to boot Desktop unaccelerated, run `fix_gpu_freeze.sh`, switch wallpaper to a solid **Color** in System Settings, remove `-NRedOff`, and reboot.
-   - For Chromium-based browsers/apps (Chrome, Edge, Discord, Spotify), disable **GPU Rasterization** (`chrome://flags`) / Hardware Acceleration, launch with `--disable-gpu`, or use **Safari** if they trigger GPU hangs.
+   - For Chromium/Electron-based browsers and IDEs (Chrome, Edge, VS Code, Antigravity IDE, Discord, Spotify), disable **Hardware Acceleration** / **GPU Rasterization** to prevent `AMDRadeonX5000` `NMIPI TLB flush timeout` GPU hangs on Vega 8 Sequoia:
+     - **VS Code / Antigravity IDE:** set `"disable-hardware-acceleration": true` in `~/.vscode/argv.json` or `~/.antigravity-ide/argv.json`, and `"terminal.integrated.gpuAcceleration": "off"` in User `settings.json`, then fully quit (`Cmd+Q`) and relaunch.
+     - **Chromium browsers:** disable *Use graphics acceleration when available*, launch with `--disable-gpu`, or use **Safari**.
 
 3. **Display & Troubleshooting Notes:**
    - Do **not** use `NootedRed v0.8.10` on Sequoia `15.8.x` — it triggers `AMDRadeonAccelerator` `0xe00002bc` black screens after PIN login; `v0.9.0` (`RELEASE`) resolves this.
@@ -118,12 +123,31 @@ Generated from the machine's native `DSDT`:
        *(Verify `S:\EFI\OC\OpenCore.efi` exists first! To revert: `bcdedit /set "{bootmgr}" path \EFI\Microsoft\Boot\bootmgfw.efi`.)*
    - `LauncherOption = Full` is enabled in `config.plist` so OpenCore maintains its UEFI entry across Windows updates. *(Note: booting Windows through OpenCore applies OpenCore's ACPI patches/SMBIOS; for completely native Windows, you can boot `Windows Boot Manager` directly from the BIOS Boot Menu.)*
 
-5. **USB Mapping & Audio:**
+5. **USB Mapping, Audio & Webcam (`fix_camera_uvc.sh`):**
    - Replace `UTBDefault.kext` with a custom `UTBMap.kext` generated via `USBToolBox` for `XHC0` / `XHC1`.
-   - Audio uses `VoodooHDA_BL.kext` (`3.7.1`) for `14F1:1F87`; external 3.5mm jack output works, while internal speaker EAPD / jack replug tuning is still experimental (`VoodooHDAVerboseLevel = 3`).
-   - Wi-Fi fallback options: [`flany-dev/RealtekRTL8822C`](https://github.com/flany-dev/RealtekRTL8822C) or a native `Realtek RTL8153` USB-to-Ethernet adapter.
+   - **Audio (`VoodooHDA_BL.kext` `3.7.1`):** `NodesToPatch` merges headphones (`NID 22 = 0x0421401f`) into `Speaker (Analog)` (`as 1`) and external 3.5mm mic (`NID 25 = 0x04a1902f`) into internal `Microphone (Analog)` (`NID 26 = 0x90a72120`, `as 2`). Internal mic works as default input cleanly without the `Conexant (Unknown):` prefix and auto-switches when an external 3.5mm headset mic is connected.
+   - **Webcam (`0BDA:5830`):** Works natively via UVC. If the image looks dark or low-contrast indoors (stock defaults: `ae_priority = 0`, `brightness = 0`, `contrast = 26`, `power_line_freq = 60Hz`), run the low-noise UVC tuner:
+     ```bash
+     bash "Move This File to USB Drive/macos-tools/fix_camera_uvc.sh"
+     ```
+     Options: `--brighter` (stronger lift), `--reset` (restore firmware defaults), `--install-autostart` / `--uninstall-autostart` (per-user LaunchAgent, no `sudo` needed).
 
-6. **Dual-Boot Clock Sync (Windows + macOS):**
+6. **iMessage / FaceTime & Apple Push over `AirportRTW` (`fix_wifi_lqm.sh`):**
+   - **Private SMBIOS & `ROM` (local EFI only):** Regenerate your own `SystemSerialNumber`, `MLB`, and `SystemUUID` (`MacBookPro16,3`) using `macserial` / `GenSMBIOS` on your **local EFI** (never push private SMBIOS/ROM to a public GitHub repo). Set `PlatformInfo -> Generic -> ROM` to your real `en0` hardware MAC (`networksetup -listallhardwareports`).
+   - **Built-in `en0`:** `DeviceProperties -> Add` already injects `built-in = <01>` on `PciRoot(0x0)/Pci(0x1,0x5)/Pci(0x0,0x0)` (`pci10ec,c822`).
+   - **Disable Private Wi-Fi Address:** In **System Settings → Wi-Fi → Details** (active network), set **Private Wi-Fi Address** to **Off** so `ifconfig en0 | grep ether` matches your `ROM`.
+   - **Fix `AirportRTW` `LinkQuality = -2` (spinning activation):** `AirportRTW.kext` `2.3.3` leaves `State:/Network/Interface/en0/LinkQuality` at `-2` (`off`), causing `apsd` (Apple Push Service) to stay disconnected (`Connected on 0 interfaces`) and leaving iMessage stuck spinning. Run once in macOS Terminal:
+     ```bash
+     bash "Move This File to USB Drive/macos-tools/fix_wifi_lqm.sh"
+     ```
+     This installs a lightweight LaunchDaemon (`/Library/LaunchDaemons/com.advan.fix-wifi-lqm.plist`) that sets `LinkQuality = 100` whenever `en0` has an active IPv4 address and restarts `apsd` + `identityservicesd` (`--once` to test once, `--uninstall` to remove).
+   - If migrating from an older SMBIOS, clear stale network config before rebooting + **Reset NVRAM**:
+     ```bash
+     sudo rm -f /Library/Preferences/SystemConfiguration/NetworkInterfaces.plist /Library/Preferences/SystemConfiguration/preferences.plist
+     ```
+   - Wi-Fi fallback options (no `LinkQuality` workaround needed): [`flany-dev/RealtekRTL8822C`](https://github.com/flany-dev/RealtekRTL8822C) or a native `Realtek RTL8153` USB-to-Ethernet adapter.
+
+7. **Dual-Boot Clock Sync (Windows + macOS):**
    - Open **Command Prompt (Run as Administrator)** in Windows and run:
      ```cmd
      reg add "HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /t REG_DWORD /d 1 /f
@@ -151,18 +175,21 @@ Konfigurasi EFI OpenCore `1.0.8` yang disesuaikan khusus untuk laptop **ADVAN 14
 | **CPU** | AMD Ryzen 5 3500U (4C/8T, Zen+ / Picasso) | Patch `AMD_Vanilla` (`Algrey / Zormeister` Fix PAT `15.0+`) + `ForgedInvariant` + `RestrictEvents` (`AMD Ryzen 5 3500U`) |
 | **iGPU** | AMD Radeon Vega Mobile (`1002:15D8`, Rev `0x71`) | **Aktif** dengan `NootedRed.kext` `0.9.0` (`RELEASE`) + VRAM BIOS **2 GB** + `npci=0x2000` |
 | **Layar** | 1920×1200 @ 60Hz eDP (`INX0038` / `F140J50-401`) | **Aktif** dengan `SSDT-PNLF.aml` (`_UID = 17`) + `-NRedDPDelay` + `BrightnessKeys.kext` |
-| **Audio** | AMD HD Audio (`1022:15E3`) / Senary SN6140 (`14F1:1F87`, `SUBSYS_14F10393`) | `VoodooHDA_BL.kext` (`3.7.1`, `AllowMSI = True`, `InhibitCache = True`, `oGain = 100`, `NodesToPatch` NID `22` `0x0421401f`) — `AppleALC.kext` nonaktif |
+| **Audio** | AMD HD Audio (`1022:15E3`) / Senary SN6140 (`14F1:1F87`, `SUBSYS_14F10393`) | `VoodooHDA_BL.kext` (`3.7.1`, `AllowMSI = True`, `InhibitCache = True`, `oGain = 100`, `NodesToPatch` NID `22`/`25`/`26`) — `Speaker (Analog)` + default `Microphone (Analog)` aktif; `AppleALC.kext` nonaktif |
 | **NVMe SSD** | HighRel 256 GB (`1E4B:1202` Maxio MAP1202) | `NVMeFix.kext` |
 | **Keyboard** | Standard PS/2 (`ACPI\MSFT0001`) | `VoodooPS2Controller.kext` (hanya plugin keyboard aktif) |
 | **Touchpad** | I2C HID (`ACPI\PNP0C50` pada `AMDI0010` / `AMDI0030`) | `VoodooI2C.kext` + `VoodooI2CHID.kext` + `SSDT-XOSI.aml` |
-| **Wi-Fi** | Realtek RTL8822CE (`10EC:C822`) | Eksperimental: `AirportRTW.kext` + `AMFIPass.kext` |
+| **Wi-Fi** | Realtek RTL8822CE (`10EC:C822`) | `AirportRTW.kext` (`2.3.3`) + `AMFIPass.kext` + `built-in = <01>` (`DeviceProperties`); pakai `fix_wifi_lqm.sh` untuk `apsd`/iMessage |
 | **Bluetooth** | Realtek Bluetooth (`0BDA:C822`) | Eksperimental (**nonaktif** secara default): `RealtekBluetoothFirmware.kext` + `BlueToolFixup.kext` |
+| **Webcam** | Realtek / SunplusIT USB 2.0 (`0BDA:5830`) | **Aktif** native (UVC); opsional tuning cahaya redup lewat `macos-tools/fix_camera_uvc.sh` |
 | **USB** | AMD xHCI `1022:15E0` (`XHC0`) & `1022:15E1` (`XHC1`) | `USBToolBox.kext` + `UTBDefault.kext` (ganti dengan `UTBMap.kext`) |
 
 ### Isi Paket (`Move This File to USB Drive/`)
 
 - `EFI/BOOT/` & `EFI/OC/` — EFI OpenCore `1.0.8` (`LauncherOption = Full`, `ScanPolicy = 0`, `Timeout = 2`)
 - `macos-tools/fix_gpu_freeze.sh` — Script anti-freeze Sequoia (menonaktifkan CoreMedia `allowMetalTransferSession`, mengaktifkan `Reduce transparency` & `Reduce motion`, mematikan screen saver, serta mereset cache Wallpaper yang bikin crash baik di mode Desktop maupun Recovery)
+- `macos-tools/fix_wifi_lqm.sh` — Memperbaiki `LinkQuality = -2` pada `AirportRTW` di Sequoia lewat LaunchDaemon agar Apple Push Service (`apsd`), iMessage, FaceTime, dan Find My aktif via Wi-Fi (`en0`)
+- `macos-tools/fix_camera_uvc.sh` — Tool opsional tuning UVC kamera bawaan `0BDA:5830` (mengatur auto-exposure cahaya redup, anti-flicker 50 Hz, brightness/contrast; mendukung `--brighter`, `--reset`, dan `--install-autostart`)
 
 #### ACPI (`EFI/OC/ACPI/`)
 Dihasilkan langsung dari `DSDT` asli mesin ini:
@@ -218,7 +245,9 @@ Dihasilkan langsung dari `DSDT` asli mesin ini:
      ```
    - Script ini mematikan `allowMetalTransferSession -bool NO` pada `/Library/Preferences/com.apple.coremedia`, menyalakan **Reduce transparency** & **Reduce motion**, mematikan Screen Saver, serta membackup/mereset cache wallpaper yang bermasalah.
    - **Jika sudah terlanjur memilih wallpaper dan terus crash saat login:** jalankan `bash /Volumes/*/macos-tools/fix_gpu_freeze.sh` dari **Recovery Mode → Utilities → Terminal**, **atau** tambahkan `-NRedOff` sementara di `boot-args` supaya bisa masuk desktop tanpa akselerasi GPU, jalankan scriptnya, ganti wallpaper ke warna solid (`Colors`) di System Settings, lalu lepas `-NRedOff` dan restart.
-   - Untuk browser/aplikasi berbasis Chromium (Chrome, Edge, Discord, Spotify), matikan **GPU Rasterization** (`chrome://flags`) / Hardware Acceleration, jalankan dengan `--disable-gpu`, atau gunakan **Safari**.
+   - Untuk browser dan IDE berbasis Chromium/Electron (Chrome, Edge, VS Code, Antigravity IDE, Discord, Spotify), matikan **Hardware Acceleration** / **GPU Rasterization** agar tidak memicu kernel panic `AMDRadeonX5000` (`NMIPI TLB flush timeout`) pada Vega 8 Sequoia:
+     - **VS Code / Antigravity IDE:** tambahkan `"disable-hardware-acceleration": true` di `~/.vscode/argv.json` atau `~/.antigravity-ide/argv.json`, serta `"terminal.integrated.gpuAcceleration": "off"` di `settings.json`, lalu quit penuh (`Cmd+Q`) dan buka ulang.
+     - **Browser Chromium:** matikan *Use graphics acceleration when available*, jalankan dengan `--disable-gpu`, atau gunakan **Safari**.
 
 3. **Troubleshooting Display & Kecepatan Boot:**
    - **Jangan** memakai `NootedRed v0.8.10` di Sequoia `15.8.x` — versi lama memicu error `AMDRadeonAccelerator` `0xe00002bc` (layar hitam setelah login PIN); versi `v0.9.0` (`RELEASE`) mengatasi masalah ini.
@@ -248,12 +277,31 @@ Dihasilkan langsung dari `DSDT` asli mesin ini:
        *(Pastikan `S:\EFI\OC\OpenCore.efi` ada sebelum menjalankan perintah ini. Untuk mengembalikan ke Windows langsung: `bcdedit /set "{bootmgr}" path \EFI\Microsoft\Boot\bootmgfw.efi`.)*
    - `LauncherOption = Full` sudah aktif di `config.plist` agar entry UEFI `OpenCore` tetap terjaga setelah Windows Update. *(Catatan: booting Windows lewat OpenCore juga membawa patch ACPI/SMBIOS; jika ingin Windows benar-benar murni tanpa injeksi OpenCore, pilih `Windows Boot Manager` lewat Boot Menu BIOS.)*
 
-5. **USB Mapping & Audio:**
+5. **USB Mapping, Audio & Webcam (`fix_camera_uvc.sh`):**
    - Ganti `UTBDefault.kext` dengan `UTBMap.kext` hasil mapping port fisik (`XHC0` / `XHC1`) menggunakan `USBToolBox`.
-   - Audio memakai `VoodooHDA_BL.kext` (`3.7.1`) untuk codec `14F1:1F87`; output jack 3.5mm berfungsi, sedangkan aktivasi amplifier speaker internal / *jack-sense* masih tahap penyempurnaan (`VoodooHDAVerboseLevel = 3`).
-   - Alternatif Wi-Fi / Internet jika `AirportRTW.kext` tidak stabil: [`flany-dev/RealtekRTL8822C`](https://github.com/flany-dev/RealtekRTL8822C) atau adapter USB-to-Ethernet `Realtek RTL8153`.
+   - **Audio (`VoodooHDA_BL.kext` `3.7.1`):** `NodesToPatch` menggabungkan headphone (`NID 22 = 0x0421401f`) ke `Speaker (Analog)` (`as 1`) serta mic eksternal 3.5mm (`NID 25 = 0x04a1902f`) ke mic internal `Microphone (Analog)` (`NID 26 = 0x90a72120`, `as 2`). Mic internal langsung menjadi default input tanpa prefix `Conexant (Unknown):` dan otomatis berpindah saat mic jack 3.5mm dicolok.
+   - **Webcam (`0BDA:5830`):** Berfungsi native (UVC). Jika tampilan kamera di ruangan redup terlihat gelap/pudar (bawaan firmware: `ae_priority = 0`, `brightness = 0`, `contrast = 26`, `power_line_freq = 60Hz`), jalankan script tuning low-noise:
+     ```bash
+     bash "Move This File to USB Drive/macos-tools/fix_camera_uvc.sh"
+     ```
+     Opsi lain: `--brighter` (lebih terang), `--reset` (kembali ke default firmware), `--install-autostart` / `--uninstall-autostart` (otomatis tiap login tanpa `sudo`).
 
-6. **Sinkronisasi Jam Dual-Boot (Windows + macOS):**
+6. **iMessage / FaceTime & Apple Push via `AirportRTW` (`fix_wifi_lqm.sh`):**
+   - **SMBIOS & `ROM` pribadi (hanya di EFI lokal):** Generate `SystemSerialNumber`, `MLB`, dan `SystemUUID` baru (`MacBookPro16,3`) memakai `macserial` / `GenSMBIOS` khusus di partisi **EFI lokal** (jangan push identitas pribadi ke repo GitHub publik). Isi `PlatformInfo -> Generic -> ROM` sesuai hardware MAC `en0` Anda (`networksetup -listallhardwareports`).
+   - **Status `built-in` pada `en0`:** `DeviceProperties -> Add` sudah menyuntikkan `built-in = <01>` pada `PciRoot(0x0)/Pci(0x1,0x5)/Pci(0x0,0x0)` (`pci10ec,c822`).
+   - **Matikan Private Wi-Fi Address:** Buka **System Settings → Wi-Fi → Details** (pada Wi-Fi aktif) → ubah **Private Wi-Fi Address** ke **Off** agar `ifconfig en0 | grep ether` cocok dengan `ROM`.
+   - **Fix `AirportRTW` `LinkQuality = -2` (aktivasi muter terus / *spinning*):** `AirportRTW.kext` `2.3.3` menahan `State:/Network/Interface/en0/LinkQuality` di `-2` (`off`), sehingga Apple Push Service (`apsd`) tidak mau terhubung (`Connected on 0 interfaces`) dan iMessage macet saat aktivasi. Jalankan sekali di Terminal macOS:
+     ```bash
+     bash "Move This File to USB Drive/macos-tools/fix_wifi_lqm.sh"
+     ```
+     Script ini memasang LaunchDaemon ringan (`/Library/LaunchDaemons/com.advan.fix-wifi-lqm.plist`) yang menyetel `LinkQuality = 100` saat `en0` memiliki IPv4 aktif serta merestart `apsd` + `identityservicesd` (`--once` untuk coba sekali, `--uninstall` untuk menghapus).
+   - Jika sebelumnya pernah berganti SMBIOS, hapus konfigurasi jaringan lama sebelum reboot + **Reset NVRAM**:
+     ```bash
+     sudo rm -f /Library/Preferences/SystemConfiguration/NetworkInterfaces.plist /Library/Preferences/SystemConfiguration/preferences.plist
+     ```
+   - Alternatif Wi-Fi / Internet (tanpa workaround `LinkQuality`): [`flany-dev/RealtekRTL8822C`](https://github.com/flany-dev/RealtekRTL8822C) atau adapter USB-to-Ethernet `Realtek RTL8153`.
+
+7. **Sinkronisasi Jam Dual-Boot (Windows + macOS):**
    - Buka **Command Prompt (Run as Administrator)** di Windows lalu jalankan:
      ```cmd
      reg add "HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /t REG_DWORD /d 1 /f
