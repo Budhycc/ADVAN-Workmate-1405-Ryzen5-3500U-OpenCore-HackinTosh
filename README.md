@@ -28,7 +28,7 @@ OpenCore `1.0.8` EFI configuration tailored for **ADVAN 1405** (`SU APN21S-140P6
 | **Wi-Fi** | Realtek RTL8822CE (`10EC:C822`) | `AirportRTW.kext` (`2.3.3`) + `AMFIPass.kext` + `built-in = <01>` (`DeviceProperties`); use `fix_wifi_lqm.sh` for `apsd`/iMessage |
 | **Bluetooth** | Realtek Bluetooth (`0BDA:C822`, BT 5.1 USB) | **Working** with `RealtekBluetoothFirmware.kext` (`1.0.0`) + `BlueToolFixup.kext` (`2.7.2`) + `-btlfxboardid` + BT NVRAM keys (`RestrictEvents.kext` disabled) |
 | **Webcam** | Realtek / SunplusIT USB 2.0 (`0BDA:5830`) | **Working** natively via UVC; optional low-light tuning via `macos-tools/fix_camera_uvc.sh` |
-| **USB** | AMD xHCI `1022:15E0` (`XHC0`) & `1022:15E1` (`XHC1`) | `USBToolBox.kext` + `UTBDefault.kext` (replace with `UTBMap.kext`) |
+| **USB** | AMD xHCI `1022:15E0` (`XHC0`) & `1022:15E1` (`XHC1`) | `USBToolBox.kext` + custom `UTBMap.kext` (BT & internal hubs mapped as `255` Internal) |
 
 ### Contents (`Move This File to USB Drive/`)
 
@@ -36,7 +36,7 @@ OpenCore `1.0.8` EFI configuration tailored for **ADVAN 1405** (`SU APN21S-140P6
 - `macos-tools/fix_gpu_freeze.sh` — macOS Sequoia anti-freeze script (disables CoreMedia `allowMetalTransferSession`, enables `Reduce transparency` & `Reduce motion`, disables screen saver, and resets crashed Wallpaper cache in Desktop or Recovery Mode)
 - `macos-tools/fix_wifi_lqm.sh` — Fixes `AirportRTW` `LinkQuality = -2` on Sequoia via LaunchDaemon so Apple Push Service (`apsd`), iMessage, FaceTime, and Find My work over Wi-Fi (`en0`)
 - `macos-tools/fix_camera_uvc.sh` — Optional UVC camera tuning tool for the built-in `0BDA:5830` webcam (improves low-light exposure, 50 Hz anti-flicker, brightness/contrast, with `--brighter`, `--reset`, and `--install-autostart`)
-- `macos-tools/fix_sleep.sh` — Disables `hibernatemode`, `standby`, `autopoweroff`, `tcpkeepalive`, `powernap`, and `proximitywake` via `pmset` so macOS enters S3 sleep cleanly instead of lingering in `DarkWake` (`--ac-autosleep`, `--status`, `--restore`)
+- `macos-tools/fix_sleep.sh` — Configures `pmset` for Display Sleep only by default (`--display-only`, disables idle S3 system sleep + `hibernatemode`/`standby`/`powernap`/`proximitywake`, with `--disable-all-sleep`, `--ac-autosleep`, `--status`, and `--restore`)
 
 #### ACPI (`EFI/OC/ACPI/`)
 Generated from the machine's native `DSDT`:
@@ -47,6 +47,7 @@ Generated from the machine's native `DSDT`:
 - `SSDT-PNLF.aml` — Backlight control (`_UID = 17` / `0x11` for internal eDP compatibility)
 - `SSDT-ALS0.aml` — Fake Ambient Light Sensor *(disabled to avoid fake ALS auto-brightness interference on eDP backlight)*
 - `SSDT-SBUS-MCHC.aml` — SMBus compatibility on `\_SB.PCI0.D01E`
+- `SSDT-GPRW.aml` — Disables wake GPE `0x19` (`GP17`/`XHC0`/`XHC1`) and `0x08` (`GPP0`–`GPP6`/`GP18`) on Darwin while keeping `LID0` (`0x0E`)
 
 #### Drivers & Tools (`EFI/OC/Drivers/`, `EFI/OC/Tools/`)
 - `OpenRuntime.efi`, `HfsPlus.efi`, `OpenCanopy.efi` (`Acidanthera\GoldenGate` active; `Chardonnay` and `Syrah` also included), `ResetNvramEntry.efi`, `ToggleSipEntry.efi`, `FirmwareSettingsEntry.efi`
@@ -65,7 +66,7 @@ Generated from the machine's native `DSDT`:
 10. `VoodooHDA_BL.kext` (`3.7.1`) *(replaces `AppleALC.kext` `1.9.8`, which is disabled because `14F1:1F87` is not in upstream `1.9.8`)*
 11. `NVMeFix.kext` (`1.1.3`)
 12. `BrightnessKeys.kext` (`1.0.3`)
-13. `USBToolBox.kext` (`1.2.0`) + `UTBDefault.kext`
+13. `USBToolBox.kext` (`1.2.0`) + `UTBMap.kext` (`UTBDefault.kext` disabled)
 14. `RealtekBluetoothFirmware.kext` (`1.0.0`, embeds RTL8822CU firmware for `0BDA:C822`) + `BlueToolFixup.kext` (`2.7.2`, paired with `-btlfxboardid`)
 15. `VoodooPS2Controller.kext` (`2.3.7` — only `VoodooPS2Keyboard.kext` enabled)
 16. `VoodooI2C.kext` (`2.9.1` — `VoodooGPIO`, `VoodooI2CServices`, `VoodooInput`) + `VoodooI2CHID.kext`
@@ -98,6 +99,7 @@ Generated from the machine's native `DSDT`:
 3. **Display, Bluetooth & Troubleshooting Notes:**
    - Do **not** use `NootedRed v0.8.10` on Sequoia `15.8.x` — it triggers `AMDRadeonAccelerator` `0xe00002bc` black screens after PIN login; `v0.9.0` (`RELEASE`) resolves this.
    - **Bluetooth (`0BDA:C822`) + Brightness compatibility:** On macOS Sequoia (`Darwin 24`), `BlueToolFixup.kext` `2.7.2` requires `-btlfxboardid` in `boot-args` (plus NVRAM `bluetoothExternalDongleFailed = <00>` and `bluetoothInternalControllerInfo = 14 zero bytes`) so `bluetoothd` uses USB transport instead of PCIe transport on `MacBookPro16,3`. Keep **`RestrictEvents.kext` disabled** whenever `BlueToolFixup.kext` is enabled — both hook `_cs_validate_page` via `Lilu` and cause `1%–90%` eDP backlight dimming to stall.
+   - **Sleep / Display Sleep (`fix_sleep.sh`):** On this AMD Picasso / `NootedRed` platform, macOS S3 sleep bounces back (`Wake reason: ?`), leaving the fan spinning and occasionally locking PS/2 keyboard input or latching the `INX0038` eDP `1%–90%` backlight range. Use **Display Sleep + Lock Screen** (`bash "Move This File to USB Drive/macos-tools/fix_sleep.sh"` sets `sleep 0` with `displaysleep` active; add `--disable-all-sleep` to also block lid-close/menu sleep and shut down before putting the laptop in a bag). If a failed S3 cycle latches `1%–90%` brightness, a brief boot into Windows resets the panel.
    - Always run **Reset NVRAM** (press `Space` in OpenCore picker) after changing kexts or `config.plist`.
    - OpenCore is configured for fast boot (`Target = 0`, `AppleDebug = False`, `Timeout = 2`). Once stable, you can remove `-v` from `boot-args`.
 
@@ -183,7 +185,7 @@ Konfigurasi EFI OpenCore `1.0.8` yang disesuaikan khusus untuk laptop **ADVAN 14
 | **Wi-Fi** | Realtek RTL8822CE (`10EC:C822`) | `AirportRTW.kext` (`2.3.3`) + `AMFIPass.kext` + `built-in = <01>` (`DeviceProperties`); pakai `fix_wifi_lqm.sh` untuk `apsd`/iMessage |
 | **Bluetooth** | Realtek Bluetooth (`0BDA:C822`, BT 5.1 USB) | **Aktif** dengan `RealtekBluetoothFirmware.kext` (`1.0.0`) + `BlueToolFixup.kext` (`2.7.2`) + `-btlfxboardid` + key NVRAM BT (`RestrictEvents.kext` nonaktif) |
 | **Webcam** | Realtek / SunplusIT USB 2.0 (`0BDA:5830`) | **Aktif** native (UVC); opsional tuning cahaya redup lewat `macos-tools/fix_camera_uvc.sh` |
-| **USB** | AMD xHCI `1022:15E0` (`XHC0`) & `1022:15E1` (`XHC1`) | `USBToolBox.kext` + `UTBDefault.kext` (ganti dengan `UTBMap.kext`) |
+| **USB** | AMD xHCI `1022:15E0` (`XHC0`) & `1022:15E1` (`XHC1`) | `USBToolBox.kext` + `UTBMap.kext` kustom (BT & hub internal diset `255` Internal) |
 
 ### Isi Paket (`Move This File to USB Drive/`)
 
@@ -191,7 +193,7 @@ Konfigurasi EFI OpenCore `1.0.8` yang disesuaikan khusus untuk laptop **ADVAN 14
 - `macos-tools/fix_gpu_freeze.sh` — Script anti-freeze Sequoia (menonaktifkan CoreMedia `allowMetalTransferSession`, mengaktifkan `Reduce transparency` & `Reduce motion`, mematikan screen saver, serta mereset cache Wallpaper yang bikin crash baik di mode Desktop maupun Recovery)
 - `macos-tools/fix_wifi_lqm.sh` — Memperbaiki `LinkQuality = -2` pada `AirportRTW` di Sequoia lewat LaunchDaemon agar Apple Push Service (`apsd`), iMessage, FaceTime, dan Find My aktif via Wi-Fi (`en0`)
 - `macos-tools/fix_camera_uvc.sh` — Tool opsional tuning UVC kamera bawaan `0BDA:5830` (mengatur auto-exposure cahaya redup, anti-flicker 50 Hz, brightness/contrast; mendukung `--brighter`, `--reset`, dan `--install-autostart`)
-- `macos-tools/fix_sleep.sh` — Menonaktifkan `hibernatemode`, `standby`, `autopoweroff`, `tcpkeepalive`, `powernap`, dan `proximitywake` lewat `pmset` agar macOS langsung masuk S3 sleep tanpa tertahan `DarkWake` (mendukung `--ac-autosleep`, `--status`, `--restore`)
+- `macos-tools/fix_sleep.sh` — Mengatur `pmset` agar default memakai **Display Sleep saja** (`--display-only`: menonaktifkan auto S3 system sleep + `hibernatemode`/`standby`/`powernap`/`proximitywake`; mendukung `--disable-all-sleep`, `--ac-autosleep`, `--status`, dan `--restore`)
 
 #### ACPI (`EFI/OC/ACPI/`)
 Dihasilkan langsung dari `DSDT` asli mesin ini:
@@ -202,6 +204,7 @@ Dihasilkan langsung dari `DSDT` asli mesin ini:
 - `SSDT-PNLF.aml` — Kontrol kecerahan layar (`_UID = 17` / `0x11` untuk kompatibilitas panel eDP internal)
 - `SSDT-ALS0.aml` — Sensor cahaya virtual *(dinonaktifkan agar tidak memicu gangguan auto-brightness pada panel eDP)*
 - `SSDT-SBUS-MCHC.aml` — Kompatibilitas SMBus pada `\_SB.PCI0.D01E`
+- `SSDT-GPRW.aml` — Menonaktifkan wake GPE `0x19` (`GP17`/`XHC0`/`XHC1`) dan `0x08` (`GPP0`–`GPP6`/`GP18`) di Darwin sambil mempertahankan `LID0` (`0x0E`)
 
 #### Drivers & Tools (`EFI/OC/Drivers/`, `EFI/OC/Tools/`)
 - `OpenRuntime.efi`, `HfsPlus.efi`, `OpenCanopy.efi` (tema aktif `Acidanthera\GoldenGate`; `Chardonnay` dan `Syrah` tersedia sebagai cadangan), `ResetNvramEntry.efi`, `ToggleSipEntry.efi`, `FirmwareSettingsEntry.efi`
@@ -220,7 +223,7 @@ Dihasilkan langsung dari `DSDT` asli mesin ini:
 10. `VoodooHDA_BL.kext` (`3.7.1`) *(menggantikan `AppleALC.kext` `1.9.8` yang dinonaktifkan karena codec `14F1:1F87` belum masuk rilis upstream `1.9.8`)*
 11. `NVMeFix.kext` (`1.1.3`)
 12. `BrightnessKeys.kext` (`1.0.3`)
-13. `USBToolBox.kext` (`1.2.0`) + `UTBDefault.kext`
+13. `USBToolBox.kext` (`1.2.0`) + `UTBMap.kext` (`UTBDefault.kext` dinonaktifkan)
 14. `RealtekBluetoothFirmware.kext` (`1.0.0`, memuat firmware RTL8822CU untuk `0BDA:C822`) + `BlueToolFixup.kext` (`2.7.2`, berpasangan dengan `-btlfxboardid`)
 15. `VoodooPS2Controller.kext` (`2.3.7` — hanya `VoodooPS2Keyboard.kext` aktif)
 16. `VoodooI2C.kext` (`2.9.1` — `VoodooGPIO`, `VoodooI2CServices`, `VoodooInput`) + `VoodooI2CHID.kext`
@@ -253,6 +256,7 @@ Dihasilkan langsung dari `DSDT` asli mesin ini:
 3. **Troubleshooting Display, Bluetooth & Kecepatan Boot:**
    - **Jangan** memakai `NootedRed v0.8.10` di Sequoia `15.8.x` — versi lama memicu error `AMDRadeonAccelerator` `0xe00002bc` (layar hitam setelah login PIN); versi `v0.9.0` (`RELEASE`) mengatasi masalah ini.
    - **Kompatibilitas Bluetooth (`0BDA:C822`) + Brightness:** Di macOS Sequoia (`Darwin 24`), `BlueToolFixup.kext` `2.7.2` membutuhkan `-btlfxboardid` di `boot-args` (serta key NVRAM `bluetoothExternalDongleFailed = <00>` dan `bluetoothInternalControllerInfo = 14 byte nol`) agar `bluetoothd` memakai transport USB alih-alih PCIe pada SMBIOS `MacBookPro16,3`. Pastikan **`RestrictEvents.kext` tetap nonaktif** saat `BlueToolFixup.kext` aktif — keduanya sama-sama meng-hook `_cs_validate_page` di `Lilu` dan memicu bug kecerahan `1%–90%` macet.
+   - **Sleep / Display Sleep (`fix_sleep.sh`):** Pada AMD Picasso / `NootedRed`, S3 sleep macOS langsung bangun kembali (`Wake reason: ?`), membuat kipas tetap berputar dan kadang mengunci keyboard PS/2 maupun range brightness `1%–90%` panel eDP `INX0038`. Gunakan **Display Sleep + Lock Screen** (`bash "Move This File to USB Drive/macos-tools/fix_sleep.sh"` menyetel `sleep 0` dengan `displaysleep` aktif; pakai `--disable-all-sleep` jika ingin ikut memblokir sleep saat tutup layar, lalu Shut Down sebelum dimasukkan ke tas). Jika S3 terlanjur mengunci brightness `1%–90%`, reboot sebentar ke Windows akan me-reset panel.
    - Selalu pilih **Reset NVRAM** (tekan **Spasi** di OpenCore picker) setiap selesai mengubah kext atau `config.plist`.
    - OpenCore sudah diset untuk boot cepat (`Target = 0`, `AppleDebug = False`, `Timeout = 2`). Jika sudah stabil, `-v` pada `boot-args` boleh dihapus agar langsung tampil logo Apple.
 
