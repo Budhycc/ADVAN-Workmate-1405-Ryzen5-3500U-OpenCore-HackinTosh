@@ -160,6 +160,13 @@ Generated from the machine's native `DSDT`:
      ```
    - Reboot once; Windows and macOS will stay synchronized.
 
+### Known Issues
+- **S3 System Sleep (`Wake reason: ?`):** While S3 sleep works in Windows, macOS immediately exits S3 (`DarkWake` loop), keeping the fan spinning and occasionally locking PS/2 keyboard input or latching the `INX0038` eDP `1%–90%` backlight range. **Workaround:** Use Display Sleep (`fix_sleep.sh`, default `sleep 0` + `displaysleep`), and shut down before placing the laptop in a bag. If `1%–90%` brightness ever latches after an accidental S3 sleep, a brief boot into Windows resets the panel.
+- **Chromium / Electron GPU Crashes (`GPU Reset` / `TLB flush timeout`):** Under `NootedRed` `0.9.0` on Sequoia, apps using Metal/Graphite Dawn (Discord, VS Code, Antigravity IDE, Chrome/Edge/Brave) can trigger `AMDRadeonX5000` `GPU Reset` or `IPI` / `TLB flush timeout` kernel panics. **Workaround:** Disable GPU acceleration per app (`"disable-hardware-acceleration": true` in VS Code/Antigravity `argv.json`, `"chromiumSwitches"` with `disable-gpu`/`disable-gpu-compositing`/`disable-gpu-rasterization`/`disable_metal` in Discord `settings.json`, or `--disable-gpu` / `--use-angle=gl` for Chromium browsers); prefer **Safari** for daily browsing.
+- **CoreMedia / Dynamic Wallpaper Freeze:** Dynamic wallpapers and avatar/Memoji pickers can hang `VTMTSComputeFunction`. **Workaround:** Run `macos-tools/fix_gpu_freeze.sh` (`allowMetalTransferSession = NO`) and use a solid color wallpaper.
+- **VDA / Hardware Video Decode:** `VDADecoderCreate` fails (`status = -12474`) and `VTDecompressionSessionCreate` falls back to CPU software decode (`UsingHardwareAcceleratedVideoDecoder = NO`) under `NootedRed` + `MacBookPro16,3` + `allowMetalTransferSession = 0`.
+- **Wi-Fi `LinkQuality = -2` on Sequoia:** `AirportRTW` (`2.3.3`) requires `macos-tools/fix_wifi_lqm.sh` so `apsd`, iMessage, and FaceTime work over `en0`.
+
 ---
 
 <a id="bahasa-indonesia"></a>
@@ -317,6 +324,13 @@ Dihasilkan langsung dari `DSDT` asli mesin ini:
      w32tm /resync /force
      ```
    - Restart laptop satu kali; jam Windows dan macOS akan selalu sinkron.
+
+### Masalah yang Diketahui (Known Issues)
+- **S3 System Sleep (`Wake reason: ?`):** Sleep S3 normal di Windows, tetapi di macOS langsung bangun kembali (`DarkWake` loop) sehingga kipas tetap berputar dan kadang mengunci keyboard PS/2 maupun rentang brightness `1%–90%` panel eDP `INX0038`. **Workaround:** Gunakan mode Display Sleep (`fix_sleep.sh`, default `sleep 0` + `displaysleep`), dan lakukan Shut Down sebelum memasukkan laptop ke tas. Jika brightness `1%–90%` sempat nyangkut akibat S3, reboot sebentar ke Windows akan me-reset panel.
+- **Crash / Kernel Panic Aplikasi Chromium & Electron (`GPU Reset` / `TLB flush timeout`):** Di `NootedRed` `0.9.0` pada Sequoia, aplikasi yang memakai Metal/Graphite Dawn (Discord, VS Code, Antigravity IDE, Chrome/Edge/Brave) dapat memicu `AMDRadeonX5000` `GPU Reset` atau kernel panic `IPI` / `TLB flush timeout`. **Workaround:** Matikan akselerasi GPU per aplikasi (`"disable-hardware-acceleration": true` di `argv.json` VS Code/Antigravity, `"chromiumSwitches"` dengan `disable-gpu`/`disable-gpu-compositing`/`disable-gpu-rasterization`/`disable_metal` di `settings.json` Discord, atau `--disable-gpu` / `--use-angle=gl` untuk browser Chromium); gunakan **Safari** untuk browsing harian.
+- **Freeze CoreMedia / Wallpaper Dinamis:** Wallpaper dinamis dan pemilih avatar/Memoji bisa membuat `VTMTSComputeFunction` hang. **Workaround:** Jalankan `macos-tools/fix_gpu_freeze.sh` (`allowMetalTransferSession = NO`) dan gunakan wallpaper warna solid.
+- **VDA / Hardware Video Decode Tidak Aktif:** `VDADecoderCreate` gagal (`status = -12474`) dan `VTDecompressionSessionCreate` memakai software decode CPU (`UsingHardwareAcceleratedVideoDecoder = NO`) pada kombinasi `NootedRed` + `MacBookPro16,3` + `allowMetalTransferSession = 0`.
+- **Wi-Fi `LinkQuality = -2` di Sequoia:** `AirportRTW` (`2.3.3`) membutuhkan `macos-tools/fix_wifi_lqm.sh` agar `apsd`, iMessage, dan FaceTime dapat terhubung lewat `en0`.
 
 ---
 
